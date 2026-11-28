@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Je conjugue">
+<title>Je conjugue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Playwrite+FR+Trad:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Direction : cahier d'écolier à grands carreaux Seyès, encre bleue, surligneur jaune. */
+:root {
+  --paper: #fbfaf2;
+  --card: #fffef9;
+  --ink: #1b2f78;
+  --ink-soft: #55649b;
+  --line: #d3dcf3;
+  --line-faint: #e6ebf8;
+  --line-strong: #a9b8e3;
+  --margin: #e0566c;
+  --mark: #ffe67a;
+  --mark-ink: #1b2f78;
+  --ok: #17784f;
+  --ok-bg: #dcf3e6;
+  --bad: #b8344b;
+  --bad-bg: #fde1e6;
+  --shadow: rgba(27, 47, 120, 0.14);
+  --font-display: 'Playwrite FR Trad', 'Snell Roundhand', 'Segoe Script', 'Bradley Hand', cursive;
+  --font-body: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mx: 12px;
+}
+@media (min-width: 640px) { :root { --mx: 40px; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #131a33; --card: #1a2344; --ink: #dbe5ff; --ink-soft: #9aabe0; --line: #263059; --line-faint: #1d2648;
+    --line-strong: #3a4880; --margin: #ff7d92; --mark: #7a6513; --mark-ink: #fff6cf; --ok: #66dba3; --ok-bg: #123a2b;
+    --bad: #ff93a7; --bad-bg: #40202b; --shadow: rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --paper: #131a33; --card: #1a2344; --ink: #dbe5ff; --ink-soft: #9aabe0; --line: #263059; --line-faint: #1d2648;
+  --line-strong: #3a4880; --margin: #ff7d92; --mark: #7a6513; --mark-ink: #fff6cf; --ok: #66dba3; --ok-bg: #123a2b;
+  --bad: #ff93a7; --bad-bg: #40202b; --shadow: rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* Papier Seyès : grands carreaux de 32px, interlignes de 8px */
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 7px, var(--line-faint) 7px 8px),
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px),
+    repeating-linear-gradient(to right, transparent 0 31px, var(--line-faint) 31px 32px);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+body::before { /* marge rouge */
+  content: ''; position: fixed; top: 0; bottom: 0; left: var(--mx); width: 2px; background: var(--margin); opacity: 0.8; pointer-events: none; z-index: 0;
+}
+#app {
+  position: relative; z-index: 1;
+  max-width: 780px; margin: 0 auto;
+  padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) calc(var(--mx) + 18px);
+}
+@media (min-width: 640px) { #app { padding-left: calc(var(--mx) + 26px); } }
+
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--margin); outline-offset: 2px; border-radius: 8px; }
+
+.display { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
+.muted { color: var(--ink-soft); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Accueil ---------- */
+.hero { padding: 10px 0 6px; }
+.hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 8vw, 54px); line-height: 1.35; text-wrap: balance; }
+.hero h1 span { background: linear-gradient(transparent 58%, var(--mark) 58% 92%, transparent 92%); padding: 0 4px; }
+.hero p { margin-top: 6px; color: var(--ink-soft); font-weight: 600; max-width: 34ch; }
+
+.sec { margin-top: 26px; }
+.sec h2 { font-family: var(--font-display); font-weight: 400; font-size: 21px; line-height: 1.6; margin-bottom: 8px; }
+.sec h2 b { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 8px; border: 2px solid var(--ink); border-radius: 50%; font-family: var(--font-body); font-size: 15px; font-weight: 800; vertical-align: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  min-height: 48px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--line-strong); background: var(--card);
+  font-weight: 800; font-size: 16px; color: var(--ink); transition: transform 0.08s, background 0.15s;
+}
+.chip small { display: block; font-weight: 600; font-size: 12px; color: var(--ink-soft); line-height: 1.1; }
+.chip[aria-pressed='true'] { background: var(--mark); border-color: var(--ink); color: var(--mark-ink); }
+.chip[aria-pressed='true'] small { color: inherit; opacity: 0.8; }
+.chip:active { transform: scale(0.97); }
+
+.styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 10px; }
+.style-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px 14px; min-height: 92px;
+  border: 2px solid var(--line-strong); border-radius: 14px; background: var(--card);
+}
+.style-card svg { width: 26px; height: 26px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.style-card strong { font-size: 18px; font-weight: 900; line-height: 1.1; }
+.style-card span { font-size: 13px; font-weight: 600; color: var(--ink-soft); line-height: 1.2; }
+.style-card[aria-pressed='true'] { background: var(--mark); border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.style-card[aria-pressed='true'] span { color: var(--mark-ink); opacity: 0.85; }
+.style-card[aria-pressed='true'] strong { color: var(--mark-ink); }
+
+select {
+  font: inherit; font-weight: 700; color: var(--ink); background: var(--card); border: 2px solid var(--line-strong); border-radius: 12px;
+  padding: 10px 12px; min-height: 48px; max-width: 100%; width: 100%;
+}
+.field-label { display: block; margin: 12px 0 6px; font-weight: 700; font-size: 15px; color: var(--ink-soft); }
+
+.card {
+  background: var(--card); border: 2px solid var(--line-strong); border-radius: 16px; padding: 18px;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.stats div { padding: 4px 0; }
+.stats b { display: block; font-size: 26px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 12px; font-weight: 700; color: var(--ink-soft); text-transform: none; }
+.weak { margin-top: 14px; padding-top: 12px; border-top: 2px dashed var(--line-strong); }
+.weak p { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 10px 22px; border-radius: 14px;
+  border: 2px solid var(--ink); background: var(--card); color: var(--ink); font-weight: 800; font-size: 17px;
+  box-shadow: 0 3px 0 var(--ink); transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.mark { background: var(--mark); color: var(--mark-ink); }
+.btn.ghost { box-shadow: none; border-color: var(--line-strong); }
+.btn.ghost:active { transform: scale(0.98); }
+.btn.small { min-height: 44px; padding: 6px 14px; font-size: 15px; }
+.btn[disabled] { opacity: 0.45; pointer-events: none; }
+.btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.startbar {
+  position: sticky; bottom: 0; margin: 28px calc(-1 * max(16px, env(safe-area-inset-right))) 0 -10px; padding: 12px 16px max(12px, env(safe-area-inset-bottom)) 10px;
+  background: var(--paper); border-top: 2px solid var(--line-strong); box-shadow: 0 -6px 14px var(--shadow);
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+}
+.startbar .recap { flex: 1 1 200px; font-size: 14px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
+.startbar .btn { flex: 1 1 200px; font-size: 20px; min-height: 58px; }
+.footer-links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Quiz ---------- */
+.qtop { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.qtop .btn { min-height: 44px; padding: 6px 12px; font-size: 15px; box-shadow: none; border-color: var(--line-strong); }
+.prog { flex: 1; height: 14px; border-radius: 999px; background: var(--card); border: 2px solid var(--line-strong); overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--mark); border-right: 2px solid var(--ink); transition: width 0.35s ease; }
+.qtop .count { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4.5ch; text-align: right; }
+.streak { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; color: var(--margin); font-variant-numeric: tabular-nums; }
+.streak svg { width: 18px; height: 18px; fill: currentColor; }
+
+.q { padding: 20px clamp(16px, 4vw, 28px) 22px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tag { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; border: 2px solid var(--line-strong); }
+.tag.tense { background: var(--mark); color: var(--mark-ink); border-color: var(--ink); }
+.tag.verb { font-family: var(--font-display); font-weight: 400; font-size: 16px; }
+.instr { font-weight: 700; color: var(--ink-soft); font-size: 16px; margin-bottom: 10px; }
+.prompt { font-size: clamp(26px, 6vw, 36px); font-weight: 800; line-height: 1.45; text-wrap: balance; margin: 6px 0 18px; overflow-wrap: anywhere; }
+.blank { display: inline-block; min-width: 3.2ch; margin: 0 4px; border-bottom: 4px dotted var(--ink); }
+.blank::after { content: '\00a0\00a0\00a0'; }
+.filled { display: inline-block; padding: 0 6px; margin: 0 2px; border-radius: 8px; font-family: var(--font-display); font-weight: 400; font-size: 0.92em; }
+.filled.ok { background: var(--ok-bg); color: var(--ok); }
+.filled.bad { background: var(--bad-bg); color: var(--bad); }
+
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .opts { grid-template-columns: 1fr; } }
+.opt {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; text-align: left; font-weight: 800; font-size: 20px; line-height: 1.25;
+  border: 2px solid var(--line-strong); border-radius: 14px; background: var(--card); box-shadow: 0 3px 0 var(--line-strong); overflow-wrap: anywhere;
+}
+.opts.long { grid-template-columns: 1fr; }
+.opts.long .opt { font-size: 19px; }
+.opt kbd { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line-strong); font: 800 14px var(--font-body); color: var(--ink-soft); }
+@media (hover: none) { .opt kbd { display: none; } }
+.opt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line-strong); }
+.opt.good { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); box-shadow: 0 3px 0 var(--ok); }
+.opt.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); box-shadow: 0 3px 0 var(--bad); }
+.opt.dim { opacity: 0.55; }
+.opt[disabled] { cursor: default; }
+
+.typebox { display: flex; gap: 10px; flex-wrap: wrap; }
+.typebox input, .trow input {
+  flex: 1 1 200px; min-width: 0; min-height: 60px; padding: 8px 14px; font: 800 24px var(--font-body); color: var(--ink);
+  background: var(--card); border: 2px solid var(--ink); border-radius: 14px;
+}
+.typebox input::placeholder, .trow input::placeholder { color: var(--line-strong); font-weight: 600; }
+.typebox input:focus, .trow input:focus { outline: 3px solid var(--mark); outline-offset: 0; }
+.typebox input.ok, .trow input.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.typebox input.bad, .trow input.bad { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.accents { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.accents button {
+  min-width: 44px; min-height: 44px; padding: 0 8px; border-radius: 10px; border: 2px solid var(--line-strong); background: var(--card);
+  font: 800 20px var(--font-body); color: var(--ink);
+}
+.accents button:active { background: var(--mark); }
+.note { margin-top: 10px; font-weight: 700; color: var(--margin); min-height: 1.4em; }
+
+.trows { display: grid; gap: 10px; }
+.trow { display: grid; grid-template-columns: minmax(78px, 130px) 1fr auto; gap: 10px; align-items: center; }
+.trow label { font-weight: 800; font-size: 20px; }
+.trow input { min-height: 54px; font-size: 21px; }
+.trow .res { min-width: 24px; font-weight: 900; font-size: 22px; }
+.trow .fix { grid-column: 2 / 4; margin-top: -4px; font-weight: 800; color: var(--ok); font-size: 17px; }
+@media (max-width: 420px) { .trow { grid-template-columns: 76px 1fr auto; } }
+
+.help { margin-top: 14px; }
+.reftable { width: 100%; border-collapse: collapse; font-size: 18px; }
+.reftable td { padding: 6px 10px; border-bottom: 2px dotted var(--line-strong); font-weight: 700; }
+.reftable tr.hi td { background: var(--mark); color: var(--mark-ink); font-weight: 900; }
+.reftable tr:last-child td { border-bottom: 0; }
+
+.fb { margin-top: 18px; border-radius: 14px; padding: 14px 16px; border: 2px solid var(--ok); background: var(--ok-bg); color: var(--ink); }
+.fb.bad { border-color: var(--bad); background: var(--bad-bg); }
+.fb.helped { border-color: var(--line-strong); background: var(--card); }
+.fb h3 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.5; color: var(--ok); }
+.fb.bad h3 { color: var(--bad); }
+.fb.helped h3 { color: var(--ink); }
+.fb .full { font-size: 22px; font-weight: 800; margin: 4px 0 6px; overflow-wrap: anywhere; }
+.fb .full mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 6px; }
+.fb .why { font-weight: 700; margin-top: 4px; }
+.fb .tip { margin-top: 8px; padding-left: 12px; border-left: 4px solid var(--ink); font-weight: 600; font-size: 16px; }
+.fb details { margin-top: 12px; }
+.fb summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+.fb .acts { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+.fb .acts .btn { flex: 1 1 160px; }
+
+/* ---------- Résumé ---------- */
+.summary { text-align: center; padding: 26px clamp(16px, 4vw, 30px); }
+.summary h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 6vw, 38px); line-height: 1.5; }
+.stars { display: flex; justify-content: center; gap: 10px; margin: 10px 0 6px; }
+.stars svg { width: 54px; height: 54px; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; fill: var(--card); }
+.stars svg.on { fill: var(--mark); }
+.big { font-size: 54px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sumgrid { display: flex; justify-content: center; gap: 24px; margin: 12px 0 4px; flex-wrap: wrap; }
+.sumgrid div { font-weight: 700; color: var(--ink-soft); font-size: 15px; }
+.sumgrid b { display: block; font-size: 24px; color: var(--ink); }
+.todo { margin-top: 20px; text-align: left; }
+.todo h3 { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin-bottom: 8px; }
+.todo ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.todo li { padding: 10px 12px; border-radius: 12px; background: var(--bad-bg); border: 2px solid var(--bad); font-weight: 700; font-size: 17px; }
+.todo li span { display: block; color: var(--bad); font-size: 14px; }
+.summary .acts { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+/* ---------- Aide-mémoire ---------- */
+.refhead { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.refhead h2 { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.5; }
+.refverb { font-family: var(--font-display); font-size: 32px; line-height: 1.5; margin: 12px 0 8px; }
+
+@keyframes pop { 0% { transform: scale(0.97); } 100% { transform: scale(1); } }
+.fb, .summary, .q { animation: pop 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script>
+/* Moteur de conjugaison et générateur de questions — Je conjugue */
+(function (root) {
+  'use strict';
+
+  const TENSES = { pres: 'Présent', pc: 'Passé composé', imp: 'Imparfait', fut: 'Futur simple', fp: 'Futur proche' };
+  const TENSE_KEYS = ['pres', 'pc', 'imp', 'fut', 'fp'];
+  const PRON_LABEL = ['je', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles'];
+  const VOWEL = /^[aeiouyâàäéèêëîïôöùûüœh]/i;
+
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe');
+
+  /* ------------------------------------------------------------------ */
+  /* Compléments pour les phrases                                         */
+  /* ------------------------------------------------------------------ */
+  const ADJ = (ms, fs, mp, fp) => ({ adj: [ms, fs || ms, mp || ms + 's', fp || (fs || ms) + 's'] });
+  const ETRE_COMPS = [
+    ADJ('content', 'contente'), ADJ('fatigué', 'fatiguée'), ADJ('grand', 'grande'), ADJ('petit', 'petite'),
+    ADJ('gentil', 'gentille'), ADJ('heureux', 'heureuse', 'heureux', 'heureuses'), ADJ('prêt', 'prête'),
+    ADJ('malade', 'malade'), ADJ('triste', 'triste'), ADJ('timide', 'timide'), ADJ('drôle', 'drôle'),
+    ADJ('curieux', 'curieuse', 'curieux', 'curieuses'), ADJ('sage', 'sage'), ADJ('fort', 'forte'),
+    ADJ('rapide', 'rapide'), ADJ('surpris', 'surprise'), ADJ('courageux', 'courageuse', 'courageux', 'courageuses'),
+    'en retard', 'à l’heure', 'à l’école', 'en classe', 'à la maison', 'au parc', 'en vacances',
+    'dans le jardin', 'à Paris', 'au cinéma', 'chez mamie', 'à la piscine', 'en France', 'en Suède', 'dans la cuisine',
+    'à la bibliothèque'
+  ];
+  const IDIOMS = ['faim', 'soif', 'peur', 'chaud', 'froid', 'sommeil', 'raison', 'mal à la tête', 'de la chance', 'besoin d’aide', 'envie de jouer', 'mal au ventre'];
+  const AVOIR_COMPS = IDIOMS.concat([
+    { age: true },
+    'un chien', 'un chat', 'une petite sœur', 'un grand frère', 'deux frères', 'des amis', 'un vélo', 'une bonne idée',
+    'un nouveau livre', 'un cadeau', 'cours de français', 'beaucoup de devoirs', 'un ordinateur', 'une bonne note',
+    'du temps', 'rendez-vous chez le dentiste', 'un stylo rouge', 'trois crayons', 'une grande maison'
+  ]);
+
+  const TIMES = {
+    pres: ['aujourd’hui', 'maintenant', 'tous les jours', 'en ce moment', 'le week-end'],
+    pc: ['hier', 'ce matin', 'samedi dernier', 'hier soir', 'la semaine dernière'],
+    imp: ['autrefois', 'souvent', 'chaque été', 'à cette époque', 'tous les matins'],
+    fut: ['demain', 'bientôt', 'samedi prochain', 'l’année prochaine', 'dans une semaine'],
+    fp: ['demain', 'bientôt', 'ce soir', 'tout à l’heure', 'dans cinq minutes']
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Verbes                                                               */
+  /* ------------------------------------------------------------------ */
+  const VERBS = [];
+  const V = {};
+  function reg(v) { V[v.inf] = v; VERBS.push(v); return v; }
+
+  reg({ inf: 'être', grp: 'ea', aux: 'avoir', pp: 'été', pres: ['suis', 'es', 'est', 'sommes', 'êtes', 'sont'], imp: 'ét', fut: 'ser', comps: ETRE_COMPS, kind: 'etre' });
+  reg({ inf: 'avoir', grp: 'ea', aux: 'avoir', pp: 'eu', pres: ['ai', 'as', 'a', 'avons', 'avez', 'ont'], imp: 'av', fut: 'aur', comps: AVOIR_COMPS, kind: 'avoir' });
+
+  // 1er groupe
+  function er(inf, comps, o) {
+    o = o || {};
+    const base = inf.slice(0, -2);
+    let s0 = base, nousStem = base;
+    switch (o.type) {
+      case 'ger': nousStem = base + 'e'; break;
+      case 'cer': nousStem = base.slice(0, -1) + 'ç'; break;
+      case 'e_e': { const i = base.lastIndexOf('e'); s0 = base.slice(0, i) + 'è' + base.slice(i + 1); break; }
+      case 'e_ee': s0 = base + base.slice(-1); break;
+      case 'eacute': { const i = base.lastIndexOf('é'); s0 = base.slice(0, i) + 'è' + base.slice(i + 1); break; }
+      case 'yer': s0 = base.slice(0, -1) + 'i'; break;
+    }
+    const pres = [s0 + 'e', s0 + 'es', s0 + 'e', nousStem + 'ons', base + 'ez', s0 + 'ent'];
+    return reg({
+      inf, grp: 1, aux: o.etre ? 'etre' : 'avoir', pp: base + 'é', pres, imp: nousStem,
+      fut: o.fut || inf, comps, kind: o.type || 'er'
+    });
+  }
+  // 2e groupe
+  function ir2(inf, comps) {
+    const base = inf.slice(0, -2);
+    return reg({
+      inf, grp: 2, aux: 'avoir', pp: base + 'i',
+      pres: [base + 'is', base + 'is', base + 'it', base + 'issons', base + 'issez', base + 'issent'],
+      imp: base + 'iss', fut: inf, comps, kind: 'ir2'
+    });
+  }
+  // 3e groupe
+  function g3(inf, pres, pp, fut, imp, comps, o) {
+    o = o || {};
+    return reg({ inf, grp: 3, aux: o.etre ? 'etre' : 'avoir', pp, pres: pres.split(' '), imp, fut, comps, kind: 'g3' });
+  }
+
+  er('parler', ['français', 'anglais', 'suédois', 'avec des amis', 'doucement', 'au téléphone']);
+  er('chanter', ['une chanson', 'très bien', 'une belle chanson', 'à la fête', 'en classe']);
+  er('danser', ['toute la soirée', 'à la fête', 'très bien', 'avec des amis', 'sur la musique']);
+  er('regarder', ['la télé', 'un film', 'un dessin animé', 'par la fenêtre', 'le match']);
+  er('écouter', ['la radio', 'de la musique', 'la maîtresse', 'une histoire', 'le professeur']);
+  er('aimer', ['le chocolat', 'les fraises', 'la musique', 'les animaux', 'lire', 'le sport', 'les chiens']);
+  er('jouer', ['au foot', 'au tennis', 'du piano', 'dans la cour', 'avec des amis', 'aux cartes', 'de la guitare']);
+  er('manger', ['une pomme', 'du pain', 'une glace', 'des pâtes', 'un gâteau', 'à la cantine', 'du fromage'], { type: 'ger' });
+  er('marcher', ['dans la forêt', 'vers l’école', 'lentement', 'sur la plage', 'dans la rue']);
+  er('travailler', ['beaucoup', 'à la bibliothèque', 'à l’école', 'dans le jardin', 'avec courage']);
+  er('habiter', ['en Suède', 'à Paris', 'dans une grande maison', 'près de l’école', 'dans un appartement', 'en France']);
+  er('donner', ['un cadeau', 'la réponse', 'un livre', 'un bonbon', 'un conseil']);
+  er('trouver', ['la solution', 'un trésor', 'une clé', 'le livre', 'un stylo', 'le chemin']);
+  er('penser', ['aux vacances', 'au week-end', 'à la fête', 'à la réponse', 'à l’été']);
+  er('porter', ['un sac', 'un pull', 'des lunettes', 'une robe', 'un chapeau']);
+  er('demander', ['l’heure', 'un conseil', 'de l’aide', 'le chemin', 'la permission']);
+  er('laver', ['la voiture', 'le chien', 'les assiettes', 'la table', 'les fenêtres']);
+  er('cuisiner', ['une soupe', 'des crêpes', 'un bon repas', 'un gâteau', 'des légumes']);
+  er('dessiner', ['un chat', 'une maison', 'un portrait', 'un paysage', 'un cœur', 'un dragon']);
+  er('nager', ['dans la mer', 'à la piscine', 'très vite', 'dans le lac', 'près du bateau'], { type: 'ger' });
+  er('voyager', ['en train', 'en avion', 'en Italie', 'en Espagne', 'avec des amis', 'au Japon'], { type: 'ger' });
+  er('ranger', ['la chambre', 'les livres', 'le bureau', 'les jouets', 'le sac', 'la classe'], { type: 'ger' });
+  er('commencer', ['le travail', 'un nouveau livre', 'la leçon', 'à lire', 'à chanter', 'le repas', 'à écrire'], { type: 'cer' });
+  er('lancer', ['la balle', 'le ballon', 'un défi', 'une fusée', 'le dé'], { type: 'cer' });
+  er('acheter', ['du pain', 'un livre', 'un cadeau', 'des bonbons', 'un billet', 'du lait'], { type: 'e_e', fut: 'achèter' });
+  er('appeler', ['le médecin', 'un taxi', 'les voisins', 'le dentiste', 'un ami', 'les pompiers'], { type: 'e_ee', fut: 'appeller' });
+  er('jeter', ['la bouteille', 'le papier', 'un caillou', 'la balle', 'un vieux sac'], { type: 'e_ee', fut: 'jetter' });
+  er('préférer', ['le thé', 'le chocolat chaud', 'la mer', 'l’été', 'les chiens', 'le gâteau', 'l’hiver'], { type: 'eacute', fut: 'préférer' });
+  er('espérer', ['gagner', 'une bonne note', 'le beau temps', 'réussir', 'un cadeau', 'de la neige'], { type: 'eacute', fut: 'espérer' });
+  er('nettoyer', ['la table', 'la chambre', 'le tableau', 'les vitres', 'la voiture', 'les chaussures'], { type: 'yer', fut: 'nettoier' });
+  er('envoyer', ['une lettre', 'un message', 'une carte postale', 'un colis', 'un mail', 'une photo'], { type: 'yer', fut: 'enverr' });
+  er('visiter', ['un musée', 'le château', 'la ville', 'un zoo', 'la tour Eiffel', 'un parc']);
+  er('inviter', ['des amis', 'les voisins', 'un copain', 'une copine', 'toute la classe']);
+  er('préparer', ['le repas', 'un gâteau', 'la valise', 'un exposé', 'le dîner', 'le sac']);
+  er('téléphoner', ['à un ami', 'à la maison', 'à un copain', 'au médecin', 'à une amie']);
+  er('fermer', ['la porte', 'la fenêtre', 'le livre', 'les yeux', 'le cahier', 'le sac']);
+  er('chercher', ['les clés', 'un livre', 'le chat', 'la réponse', 'un stylo']);
+  er('gagner', ['le match', 'la partie', 'un prix', 'un jeu', 'la course', 'le concours']);
+  er('adorer', ['les crêpes', 'la plage', 'les vacances', 'le chocolat', 'les animaux', 'la musique']);
+  er('détester', ['les épinards', 'le froid', 'les devoirs', 'la pluie', 'les araignées', 'le bruit']);
+  er('rêver', ['de vacances', 'de neige', 'd’un chat', 'd’une grande maison', 'de voyages']);
+  er('arriver', ['à l’école', 'à la gare', 'à la maison', 'en retard', 'à l’heure', 'à Paris'], { etre: true });
+  er('rester', ['à la maison', 'chez mamie', 'au lit', 'calme', 'à l’école', 'dans la classe'], { etre: true });
+  er('entrer', ['dans la classe', 'dans la maison', 'dans la cuisine', 'dans le magasin', 'dans la salle'], { etre: true });
+  er('rentrer', ['à la maison', 'chez mamie', 'à l’école', 'tôt', 'tard'], { etre: true });
+  er('monter', ['dans le bus', 'dans la voiture', 'sur la chaise', 'au premier étage', 'dans le train', 'sur le toit'], { etre: true });
+  er('tomber', ['dans l’eau', 'par terre', 'de vélo', 'sur la glace', 'dans la neige'], { etre: true });
+
+  // 2e groupe
+  ir2('finir', ['les devoirs', 'le repas', 'la leçon', 'le livre', 'le dessin', 'le travail']);
+  ir2('choisir', ['un livre', 'un gâteau', 'une couleur', 'un cadeau', 'un film', 'une glace']);
+  ir2('grandir', ['vite', 'beaucoup', 'tout doucement', 'dans une grande ville']);
+  ir2('réussir', ['le test', 'l’examen', 'la dictée', 'le concours', 'un gâteau']);
+  ir2('remplir', ['le verre', 'la bouteille', 'la feuille', 'le seau', 'la tasse', 'le cahier']);
+  ir2('réfléchir', ['avant de répondre', 'à la solution', 'longtemps', 'au problème', 'en classe']);
+  ir2('obéir', ['à la maîtresse', 'aux règles', 'au professeur', 'à l’adulte']);
+  ir2('applaudir', ['le spectacle', 'les artistes', 'très fort', 'le chanteur', 'à la fin']);
+  ir2('rougir', ['de honte', 'facilement', 'de plaisir', 'de colère', 'souvent']);
+  ir2('bâtir', ['une maison', 'un château de sable', 'une cabane', 'un pont', 'une tour']);
+  ir2('agir', ['vite', 'avec courage', 'sans réfléchir', 'avec calme', 'sagement']);
+  ir2('ralentir', ['dans la rue', 'près de l’école', 'dans le virage', 'peu à peu']);
+  ir2('guérir', ['vite', 'très bien', 'de la grippe', 'rapidement', 'après une semaine']);
+  ir2('saisir', ['la balle', 'un stylo', 'la corde', 'l’occasion', 'une chance', 'le ballon']);
+  ir2('nourrir', ['le chat', 'les oiseaux', 'le chien', 'les poissons', 'le bébé', 'les poules']);
+  ir2('atterrir', ['à Paris', 'à l’heure', 'sur la piste', 'en douceur', 'à Stockholm']);
+  ir2('réunir', ['la famille', 'les amis', 'toute la classe', 'les élèves', 'les voisins']);
+  ir2('vieillir', ['vite', 'bien', 'tranquillement', 'doucement']);
+  ir2('démolir', ['un mur', 'la vieille maison', 'le château de sable', 'un vieux bâtiment', 'la cabane']);
+
+  // 3e groupe
+  g3('aller', 'vais vas va allons allez vont', 'allé', 'ir', 'all', ['à l’école', 'au parc', 'à la piscine', 'chez mamie', 'au cinéma', 'à Paris', 'en vacances', 'au marché'], { etre: true });
+  g3('faire', 'fais fais fait faisons faites font', 'fait', 'fer', 'fais', ['du sport', 'les devoirs', 'un gâteau', 'du vélo', 'la vaisselle', 'une promenade', 'du dessin', 'la cuisine']);
+  g3('dire', 'dis dis dit disons dites disent', 'dit', 'dir', 'dis', ['bonjour', 'la vérité', 'merci', 'une blague', 'au revoir', 'un secret']);
+  g3('prendre', 'prends prends prend prenons prenez prennent', 'pris', 'prendr', 'pren', ['le bus', 'le train', 'un livre', 'une douche', 'le petit déjeuner', 'un stylo']);
+  g3('venir', 'viens viens vient venons venez viennent', 'venu', 'viendr', 'ven', ['à la fête', 'à l’école', 'à pied', 'avec un ami', 'au cinéma', 'en vélo'], { etre: true });
+  g3('pouvoir', 'peux peux peut pouvons pouvez peuvent', 'pu', 'pourr', 'pouv', ['venir', 'sortir', 'jouer dehors', 'nager', 'aider', 'partir']);
+  g3('vouloir', 'veux veux veut voulons voulez veulent', 'voulu', 'voudr', 'voul', ['un gâteau', 'jouer', 'un chien', 'de l’eau', 'partir', 'une glace', 'dormir']);
+  g3('voir', 'vois vois voit voyons voyez voient', 'vu', 'verr', 'voy', ['un film', 'un ami', 'la mer', 'un oiseau', 'les étoiles', 'un arc-en-ciel']);
+  g3('savoir', 'sais sais sait savons savez savent', 'su', 'saur', 'sav', ['nager', 'la réponse', 'la leçon', 'lire', 'jouer du piano', 'la vérité', 'faire du vélo']);
+  g3('devoir', 'dois dois doit devons devez doivent', 'dû', 'devr', 'dev', ['partir', 'travailler', 'ranger la chambre', 'faire les devoirs', 'manger des légumes', 'attendre']);
+  g3('mettre', 'mets mets met mettons mettez mettent', 'mis', 'mettr', 'mett', ['la table', 'un pull', 'la musique', 'un manteau', 'les chaussures', 'le livre sur la table']);
+  g3('partir', 'pars pars part partons partez partent', 'parti', 'partir', 'part', ['en vacances', 'à l’école', 'de la maison', 'tôt', 'à la montagne', 'en voyage'], { etre: true });
+  g3('sortir', 'sors sors sort sortons sortez sortent', 'sorti', 'sortir', 'sort', ['de la classe', 'de la maison', 'avec des amis', 'du cinéma', 'de l’école', 'tôt'], { etre: true });
+  g3('dormir', 'dors dors dort dormons dormez dorment', 'dormi', 'dormir', 'dorm', ['bien', 'tard', 'dans le lit', 'huit heures', 'jusqu’à midi', 'chez mamie']);
+  g3('lire', 'lis lis lit lisons lisez lisent', 'lu', 'lir', 'lis', ['un livre', 'une histoire', 'le journal', 'une bande dessinée', 'un poème', 'à voix haute']);
+  g3('écrire', 'écris écris écrit écrivons écrivez écrivent', 'écrit', 'écrir', 'écriv', ['une lettre', 'une histoire', 'un mot', 'un message', 'une carte', 'au tableau']);
+  g3('boire', 'bois bois boit buvons buvez boivent', 'bu', 'boir', 'buv', ['de l’eau', 'du lait', 'un jus de fruit', 'du chocolat chaud', 'du thé']);
+  g3('courir', 'cours cours court courons courez courent', 'couru', 'courr', 'cour', ['dans le jardin', 'vite', 'dans la cour', 'après le chat', 'au parc']);
+  g3('ouvrir', 'ouvre ouvres ouvre ouvrons ouvrez ouvrent', 'ouvert', 'ouvrir', 'ouvr', ['la porte', 'la fenêtre', 'le cahier', 'le cadeau', 'un livre', 'la boîte']);
+  g3('offrir', 'offre offres offre offrons offrez offrent', 'offert', 'offrir', 'offr', ['un cadeau', 'des fleurs', 'un livre', 'un jouet', 'une peluche']);
+  g3('comprendre', 'comprends comprends comprend comprenons comprenez comprennent', 'compris', 'comprendr', 'compren', ['la leçon', 'la question', 'l’exercice', 'l’histoire', 'le problème', 'la règle']);
+  g3('apprendre', 'apprends apprends apprend apprenons apprenez apprennent', 'appris', 'apprendr', 'appren', ['le français', 'la poésie', 'une chanson', 'à nager', 'à lire', 'les verbes']);
+  g3('connaître', 'connais connais connaît connaissons connaissez connaissent', 'connu', 'connaîtr', 'connaiss', ['la réponse', 'cette chanson', 'ce garçon', 'la ville', 'cette histoire', 'le chemin']);
+  g3('croire', 'crois crois croit croyons croyez croient', 'cru', 'croir', 'croy', ['cette histoire', 'au Père Noël', 'aux contes de fées', 'la vérité']);
+  g3('vivre', 'vis vis vit vivons vivez vivent', 'vécu', 'vivr', 'viv', ['en Suède', 'à la campagne', 'en France', 'dans une grande ville', 'près de la mer', 'à la montagne']);
+  g3('attendre', 'attends attends attend attendons attendez attendent', 'attendu', 'attendr', 'attend', ['le bus', 'le train', 'un ami', 'la réponse', 'les vacances', 'le facteur']);
+  g3('entendre', 'entends entends entend entendons entendez entendent', 'entendu', 'entendr', 'entend', ['un bruit', 'la musique', 'un oiseau', 'la sonnerie', 'le tonnerre', 'une voix']);
+  g3('répondre', 'réponds réponds répond répondons répondez répondent', 'répondu', 'répondr', 'répond', ['à la question', 'au téléphone', 'au professeur', 'à la lettre', 'à l’invitation', 'à un ami']);
+  g3('vendre', 'vends vends vend vendons vendez vendent', 'vendu', 'vendr', 'vend', ['des fleurs', 'des gâteaux', 'un vélo', 'des légumes', 'de vieux livres', 'des jouets']);
+  g3('perdre', 'perds perds perd perdons perdez perdent', 'perdu', 'perdr', 'perd', ['les clés', 'le match', 'un stylo', 'le ballon', 'la partie', 'un gant']);
+  g3('descendre', 'descends descends descend descendons descendez descendent', 'descendu', 'descendr', 'descend', ['de l’arbre', 'du bus', 'de la montagne', 'au sous-sol', 'du train', 'de la chaise'], { etre: true });
+  g3('recevoir', 'reçois reçois reçoit recevons recevez reçoivent', 'reçu', 'recevr', 'recev', ['un cadeau', 'une lettre', 'un message', 'un colis', 'un prix', 'des fleurs']);
+  g3('tenir', 'tiens tiens tient tenons tenez tiennent', 'tenu', 'tiendr', 'ten', ['la main', 'la porte', 'un livre', 'la corde', 'le ballon', 'le parapluie']);
+  g3('devenir', 'deviens deviens devient devenons devenez deviennent', 'devenu', 'deviendr', 'deven',
+    [ADJ('grand', 'grande'), ADJ('fort', 'forte'), ADJ('rouge', 'rouge'), ADJ('sage', 'sage'), ADJ('célèbre', 'célèbre')], { etre: true });
+  g3('revenir', 'reviens reviens revient revenons revenez reviennent', 'revenu', 'reviendr', 'reven', ['à la maison', 'de l’école', 'de vacances', 'bientôt', 'à l’heure', 'de Paris'], { etre: true });
+
+  /* ------------------------------------------------------------------ */
+  /* Conjugaison                                                          */
+  /* ------------------------------------------------------------------ */
+  function ppAgree(v, gn) {
+    let pp = v.pp;
+    if (v.aux === 'etre') {
+      if (gn && gn.g === 'f') pp += 'e';
+      if (gn && gn.n === 'p') pp += 's';
+    }
+    return pp;
+  }
+  function form(v, t, p, gn) {
+    gn = gn || { g: 'm', n: p >= 3 ? 'p' : 's' };
+    switch (t) {
+      case 'pres': return v.pres[p];
+      case 'imp': {
+        let s = v.imp;
+        if (p === 3 || p === 4) {
+          if (s.endsWith('ç')) s = s.slice(0, -1) + 'c';
+          else if (/ge$/.test(s)) s = s.slice(0, -1);
+        }
+        return s + ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'][p];
+      }
+      case 'fut': return v.fut + ['ai', 'as', 'a', 'ons', 'ez', 'ont'][p];
+      case 'pc': return (v.aux === 'etre' ? V['être'] : V['avoir']).pres[p] + ' ' + ppAgree(v, gn);
+      case 'fp': return V['aller'].pres[p] + ' ' + v.inf;
+    }
+    throw new Error('temps inconnu ' + t);
+  }
+  const PRONS = ['je', 'tu', 'il', 'nous', 'vous', 'ils'];
+  function withPron(p, f, pron) {
+    if (p === 0) return VOWEL.test(f) ? 'j’' + f : 'je ' + f;
+    return (pron || ['je', 'tu', 'il', 'nous', 'vous', 'ils'][p]) + ' ' + f;
+  }
+  const needsGender = (v, t) => t === 'pc' && v.aux === 'etre';
+
+  // Lignes pour un tableau à remplir (réponses sans ambiguïté)
+  function tableRows(v, t) {
+    if (needsGender(v, t)) {
+      return [
+        { p: 2, label: 'il', gn: { g: 'm', n: 's' }, pron: 'il' },
+        { p: 2, label: 'elle', gn: { g: 'f', n: 's' }, pron: 'elle' },
+        { p: 5, label: 'ils', gn: { g: 'm', n: 'p' }, pron: 'ils' },
+        { p: 5, label: 'elles', gn: { g: 'f', n: 'p' }, pron: 'elles' }
+      ].map((r) => Object.assign(r, { answer: form(v, t, r.p, r.gn) }));
+    }
+    const labels = ['je', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles'];
+    return [0, 1, 2, 3, 4, 5].map((p) => ({ p, label: labels[p], gn: null, pron: PRONS[p], answer: form(v, t, p) }));
+  }
+  // Lignes pour l'affichage (aide-mémoire)
+  function refRows(v, t) {
+    if (needsGender(v, t)) {
+      const aux = V['être'].pres;
+      const m = v.pp, f = v.pp + 'e';
+      return [
+        { p: 0, text: 'je ' + aux[0] + ' ' + m + '(e)' },
+        { p: 1, text: 'tu ' + aux[1] + ' ' + m + '(e)' },
+        { p: 2, text: 'il ' + aux[2] + ' ' + m },
+        { p: 2, text: 'elle ' + aux[2] + ' ' + f },
+        { p: 3, text: 'nous ' + aux[3] + ' ' + m + '(e)s' },
+        { p: 4, text: 'vous ' + aux[4] + ' ' + m + '(e)(s)' },
+        { p: 5, text: 'ils ' + aux[5] + ' ' + m + 's' },
+        { p: 5, text: 'elles ' + aux[5] + ' ' + f + 's' }
+      ];
+    }
+    const labels = ['je', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles'];
+    return [0, 1, 2, 3, 4, 5].map((p) => {
+      const f = form(v, t, p);
+      return { p, text: p === 0 ? withPron(0, f) : labels[p] + ' ' + f };
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sujets                                                               */
+  /* ------------------------------------------------------------------ */
+  const NAMED = {
+    2: [
+      { txt: 'Léa', pron: 'elle', g: 'f', n: 's', age: 'k' }, { txt: 'Hugo', pron: 'il', g: 'm', n: 's', age: 'k' },
+      { txt: 'Emma', pron: 'elle', g: 'f', n: 's', age: 'k' }, { txt: 'Lucas', pron: 'il', g: 'm', n: 's', age: 'k' },
+      { txt: 'Zoé', pron: 'elle', g: 'f', n: 's', age: 'k' }, { txt: 'Tom', pron: 'il', g: 'm', n: 's', age: 'k' },
+      { txt: 'Alexia', pron: 'elle', g: 'f', n: 's', age: 'k' }, { txt: 'Mon frère', pron: 'il', g: 'm', n: 's', age: 'k' },
+      { txt: 'Ma sœur', pron: 'elle', g: 'f', n: 's', age: 'k' }, { txt: 'Maman', pron: 'elle', g: 'f', n: 's', age: 'a' },
+      { txt: 'Papa', pron: 'il', g: 'm', n: 's', age: 'a' }, { txt: 'Mamie', pron: 'elle', g: 'f', n: 's', age: 'o' },
+      { txt: 'Papi', pron: 'il', g: 'm', n: 's', age: 'o' }, { txt: 'Le professeur', pron: 'il', g: 'm', n: 's', age: 'a' },
+      { txt: 'La maîtresse', pron: 'elle', g: 'f', n: 's', age: 'a' }
+    ],
+    3: [
+      { txt: 'Léa et moi', pron: 'nous', g: 'f', n: 'p', age: 'k' }, { txt: 'Hugo et moi', pron: 'nous', g: 'm', n: 'p', age: 'k' },
+      { txt: 'Mon frère et moi', pron: 'nous', g: 'm', n: 'p', age: 'k' }, { txt: 'Emma et moi', pron: 'nous', g: 'f', n: 'p', age: 'k' }
+    ],
+    4: [
+      { txt: 'Léa et toi', pron: 'vous', g: 'f', n: 'p', age: 'k' }, { txt: 'Tom et toi', pron: 'vous', g: 'm', n: 'p', age: 'k' },
+      { txt: 'Emma et toi', pron: 'vous', g: 'f', n: 'p', age: 'k' }
+    ],
+    5: [
+      { txt: 'Mes parents', pron: 'ils', g: 'm', n: 'p', age: 'a' }, { txt: 'Mes amis', pron: 'ils', g: 'm', n: 'p', age: 'k' },
+      { txt: 'Les élèves', pron: 'ils', g: 'm', n: 'p', age: 'k' }, { txt: 'Léa et Hugo', pron: 'ils', g: 'm', n: 'p', age: 'k' },
+      { txt: 'Léa et Emma', pron: 'elles', g: 'f', n: 'p', age: 'k' }, { txt: 'Mes sœurs', pron: 'elles', g: 'f', n: 'p', age: 'k' },
+      { txt: 'Les filles', pron: 'elles', g: 'f', n: 'p', age: 'k' }, { txt: 'Les garçons', pron: 'ils', g: 'm', n: 'p', age: 'k' },
+      { txt: 'Mes cousins', pron: 'ils', g: 'm', n: 'p', age: 'k' }
+    ]
+  };
+  function pronounSubject(p, explicitGender) {
+    const g = Math.random() < 0.5 ? 'm' : 'f';
+    switch (p) {
+      case 0: return { txt: 'je', pron: 'je', p, g, n: 's', age: 'k' };
+      case 1: return { txt: 'tu', pron: 'tu', p, g, n: 's', age: 'k' };
+      case 2: {
+        const c = explicitGender ? pick(['il', 'elle']) : pick(['il', 'elle', 'on']);
+        return { txt: c, pron: c, p, g: c === 'elle' ? 'f' : 'm', n: 's', age: 'k' };
+      }
+      case 3: return { txt: 'nous', pron: 'nous', p, g, n: 'p', age: 'k' };
+      case 4: return { txt: 'vous', pron: 'vous', p, g, n: 'p', age: 'k' };
+      case 5: {
+        const c = pick(['ils', 'elles']);
+        return { txt: c, pron: c, p, g: c === 'elles' ? 'f' : 'm', n: 'p', age: 'k' };
+      }
+    }
+  }
+  function pickSubject(p, named, explicitGender) {
+    if (named && NAMED[p]) return Object.assign({ p }, pick(NAMED[p]));
+    return pronounSubject(p, explicitGender);
+  }
+  function subjectPart(subj, f, forceNoElision) {
+    // « je » + voyelle → j'
+    if (subj.p === 0) return forceNoElision || !VOWEL.test(f) ? 'je ' + f : 'j’' + f;
+    return subj.txt + ' ' + f;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Compléments                                                          */
+  /* ------------------------------------------------------------------ */
+  function resolveComp(c, subj) {
+    if (typeof c === 'string') return c;
+    if (c.adj) {
+      const idx = (subj.n === 'p' ? 2 : 0) + (subj.g === 'f' ? 1 : 0);
+      const w = c.adj[idx];
+      return (Math.random() < 0.3 ? 'très ' : '') + w;
+    }
+    if (c.age) {
+      const r = subj.age === 'o' ? [66, 82] : subj.age === 'a' ? [34, 52] : [7, 14];
+      return rint(r[0], r[1]) + ' ans';
+    }
+    return '';
+  }
+  const compKey = (c) => (typeof c === 'string' ? c : c.adj ? 'adj:' + c.adj[0] : 'age');
+
+  /* ------------------------------------------------------------------ */
+  /* Mauvaises réponses et explications                                   */
+  /* ------------------------------------------------------------------ */
+  function stripPron(s) {
+    return s.replace(/^j'\s*/i, '').replace(/^(je|tu|ils|elles|il|elle|on|nous|vous)\s+/i, '');
+  }
+  function norm(s) {
+    return s.toLowerCase().replace(/[’‘`´]/g, '\'').replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+  }
+
+  function candidates(v, t, p, subj) {
+    const out = [];
+    const correct = form(v, t, p, subj);
+    const add = (s, w, why) => {
+      if (!s || s === correct || out.some((c) => c.s === s)) return;
+      out.push({ s, w, why });
+    };
+    const pn = (q) => (q === 2 ? 'il / elle' : q === 5 ? 'ils / elles' : PRON_LABEL[q]);
+    if (v.inf === 'être' || v.inf === 'avoir') {
+      const o = v.inf === 'être' ? V['avoir'] : V['être'];
+      add(form(o, t, p, subj), 0, 'confus');
+    }
+    if (t === 'pc') {
+      const other = v.aux === 'etre' ? V['avoir'] : V['être'];
+      add(other.pres[p] + ' ' + ppAgree(v, subj), 1, 'aux');
+      if (v.aux === 'etre') {
+        const flip = Object.assign({}, subj, { g: subj.g === 'f' ? 'm' : 'f' });
+        add(form(v, t, p, flip), 1, 'accord');
+        if (subj.n === 's') add(form(v, t, p, Object.assign({}, subj, { n: 'p' })).replace(/s$/, '') + 's', 2, 'accord');
+      }
+      add(v.pp, 1, 'pp');
+    }
+    if (t === 'pres' || t === 'imp') add(v.inf, 1, 'inf');
+    if (t === 'pres' && (v.kind === 'ger' || v.kind === 'cer')) add(v.inf.slice(0, -2) + 'ons', 1, 'orth');
+    for (let q = 0; q < 6; q++) {
+      if (q === p) continue;
+      const gq = Object.assign({}, subj, { n: q >= 3 ? 'p' : 's' });
+      add(form(v, t, q, gq), 2, 'pers:' + q);
+    }
+    ['pres', 'imp', 'fut', 'pc'].forEach((t2) => {
+      if (t2 === t || t === 'fp') return;
+      if (t2 === 'pc' && v.aux === 'etre') return;
+      add(form(v, t2, p, subj), 3, 'temps:' + t2);
+    });
+    return out;
+  }
+  function chooseDistractors(v, t, p, subj, k) {
+    const c = candidates(v, t, p, subj);
+    const byW = [0, 1, 2, 3].map((w) => shuffle(c.filter((x) => x.w === w)));
+    const chosen = [];
+    byW[0].slice(0, 1).forEach((x) => chosen.push(x));
+    // priorité : confusion (0) > aux/inf (1) > autres personnes (2) > temps (3)
+    const pool = byW[1].slice(0, 1).concat(shuffle(byW[2]), byW[1].slice(1), byW[3].slice(0, 1));
+    pool.forEach((x) => { if (chosen.length < k && !chosen.includes(x)) chosen.push(x); });
+    return chosen.slice(0, k);
+  }
+
+  function explainWrong(v, t, p, subj, rawInput) {
+    const input = stripPron(norm(rawInput));
+    if (!input) return '';
+    const pn = (q) => (q === 2 ? '«il / elle / on»' : q === 5 ? '«ils / elles»' : '«' + PRON_LABEL[q] + '»');
+    const correct = form(v, t, p, subj);
+    if (input === correct) return '';
+    if (v.inf === 'être' || v.inf === 'avoir') {
+      const o = v.inf === 'être' ? V['avoir'] : V['être'];
+      if (input === form(o, t, p, subj)) {
+        return 'Attention : « ' + input + ' » vient du verbe ' + o.inf + '. Ici il faut le verbe ' + v.inf + '.';
+      }
+    }
+    if (t === 'pc') {
+      const other = v.aux === 'etre' ? V['avoir'] : V['être'];
+      if (input === other.pres[p] + ' ' + ppAgree(v, subj)) {
+        return 'Avec le verbe « ' + v.inf + ' » au passé composé, on utilise l’auxiliaire ' + (v.aux === 'etre' ? 'être' : 'avoir') + '.';
+      }
+      if (v.aux === 'etre' && fold(input) === fold(correct)) return 'Avec être, le participe passé s’accorde : féminin (+e) et pluriel (+s).';
+      if (input === v.pp) return 'Il manque l’auxiliaire : avoir ou être, puis le participe passé.';
+    }
+    for (let q = 0; q < 6; q++) {
+      if (q === p) continue;
+      const gq = Object.assign({}, subj, { n: q >= 3 ? 'p' : 's' });
+      if (input === form(v, t, q, gq)) return '« ' + input + ' » va avec ' + pn(q) + ', pas avec ' + pn(p) + '.';
+    }
+    for (const t2 of TENSE_KEYS) {
+      if (t2 === t) continue;
+      if (t2 === 'pc' && v.aux === 'etre') continue;
+      if (input === form(v, t2, p, subj)) return '« ' + input + ' » est au ' + TENSES[t2].toLowerCase() + ', mais ici on veut le ' + TENSES[t].toLowerCase() + '.';
+    }
+    if (input === v.inf) return 'C’est l’infinitif. Il faut conjuguer le verbe.';
+    if (fold(input) === fold(correct)) return 'Presque ! Vérifie les accents.';
+    return '';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Astuces                                                              */
+  /* ------------------------------------------------------------------ */
+  function ruleTip(v, t, comp) {
+    const tips = [];
+    if (comp && v.inf === 'avoir' && IDIOMS.indexOf(comp) >= 0) {
+      tips.push('En français, on dit « avoir ' + comp.replace(/^de la /, '').replace(/^besoin d’aide$/, 'besoin') + ' », pas « être ». Avec avoir : faim, soif, peur, chaud, froid, sommeil… et l’âge.');
+    } else if (comp && v.inf === 'avoir' && /ans$/.test(comp)) {
+      tips.push('On dit « j’ai 12 ans » : en français, on a un âge, on ne « l’est » pas.');
+    } else if (v.inf === 'être') {
+      tips.push('Avec être, on dit comment on est (content, grand) ou où on est (à l’école).');
+    } else if (v.inf === 'avoir') {
+      tips.push('Avec avoir, on dit ce qu’on a : un chien, des amis, 10 ans, faim, peur…');
+    }
+    if (t === 'pres') {
+      if (v.grp === 1) tips.push('Verbes en -er : -e, -es, -e, -ons, -ez, -ent.');
+      if (v.grp === 2) tips.push('2e groupe (finir) : -is, -is, -it, -issons, -issez, -issent.');
+      if (v.grp === 3) tips.push('3e groupe : verbes irréguliers, il faut les apprendre par cœur.');
+      if (v.kind === 'ger') tips.push('Pour « nous » : on garde le e (nous ' + v.pres[3] + ') pour que le g reste doux.');
+      if (v.kind === 'cer') tips.push('Pour « nous » : le ç (nous ' + v.pres[3] + ') garde le son « s ».');
+      if (v.kind === 'yer') tips.push('Verbes en -yer : le y devient i (je ' + v.pres[0] + ') sauf pour nous et vous.');
+      if (v.kind === 'e_e') tips.push('Devant un e muet, le e devient è (j’' + v.pres[0] + ').');
+      if (v.kind === 'e_ee') tips.push('On double la consonne (j’' + v.pres[0] + ') sauf pour nous et vous.');
+      if (v.kind === 'eacute') tips.push('Devant un e muet, é devient è (je ' + v.pres[0] + ').');
+    }
+    if (t === 'pc') {
+      tips.push('Passé composé = avoir (ou être) au présent + participe passé.');
+      if (v.aux === 'etre') tips.push('« ' + v.inf + ' » se conjugue avec être : on accorde le participe passé.');
+    }
+    if (t === 'imp') tips.push('Imparfait : radical de « nous » + -ais, -ais, -ait, -ions, -iez, -aient.');
+    if (t === 'fut') tips.push('Futur : infinitif (ou radical irrégulier) + -ai, -as, -a, -ons, -ez, -ont.');
+    if (t === 'fp') tips.push('Futur proche = aller (au présent) + infinitif.');
+    return tips;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Questions                                                            */
+  /* ------------------------------------------------------------------ */
+  const GROUP_POOLS = {
+    ea: () => [V['être'], V['avoir']],
+    etre: () => [V['être']],
+    avoir: () => [V['avoir']],
+    1: () => VERBS.filter((v) => v.grp === 1),
+    2: () => VERBS.filter((v) => v.grp === 2),
+    3: () => VERBS.filter((v) => v.grp === 3),
+    all: () => VERBS.slice()
+  };
+  function poolFor(group, verb) {
+    if (verb && V[verb]) return [V[verb]];
+    if (group === 'all') {
+      // plus de poids pour être / avoir
+      const r = Math.random();
+      const g = r < 0.28 ? 'ea' : r < 0.55 ? 1 : r < 0.7 ? 2 : 3;
+      return GROUP_POOLS[g]();
+    }
+    return (GROUP_POOLS[group] || GROUP_POOLS.ea)();
+  }
+  function pickTense(tense) {
+    if (tense && tense !== 'mix') return tense;
+    const r = Math.random();
+    return r < 0.35 ? 'pres' : r < 0.55 ? 'pc' : r < 0.72 ? 'imp' : r < 0.87 ? 'fut' : 'fp';
+  }
+
+  function makeSentence(v, t, subj, forced) {
+    const compDef = forced && forced.comp ? forced.comp : pick(v.comps);
+    const comp = resolveComp(compDef, subj);
+    const timeList = TIMES[t];
+    const time = Math.random() < 0.4 ? pick(timeList) : '';
+    return { compDef, comp, time };
+  }
+
+  function buildQuestion(opts, forced) {
+    opts = opts || {};
+    let style = opts.style || 'choose';
+    if (style === 'mix') style = pick(['choose', 'write', 'phrase', 'phrase', 'table']);
+    const v = forced && forced.v ? V[forced.v] : pick(poolFor(opts.group, opts.verb));
+    let t = forced && forced.t ? forced.t : pickTense(opts.tense);
+
+    if (style === 'table') return buildTable(v, t);
+
+    const eg = needsGender(v, t);
+    let p;
+    if (forced && forced.p != null && !(eg && forced.p !== 2 && forced.p !== 5)) p = forced.p;
+    else p = eg ? pick([2, 5]) : pick([0, 1, 2, 3, 4, 5]);
+
+    // variante
+    let mode, variant;
+    if (style === 'choose') { mode = 'mc'; variant = Math.random() < 0.7 ? 'bare' : 'sentence'; }
+    else if (style === 'write') { mode = 'type'; variant = Math.random() < 0.5 ? 'bare' : 'sentence'; }
+    else {
+      const r = Math.random();
+      if (r < 0.4) { mode = 'mc'; variant = 'sentence'; }
+      else if (r < 0.7) { mode = 'type'; variant = 'sentence'; }
+      else { mode = 'mc'; variant = 'sentpick'; }
+      if (mode === 'mc' && variant === 'sentence' && v.grp === 'ea' && Math.random() < 0.6) variant = 'hidden';
+    }
+
+    const sentenceLike = variant !== 'bare';
+    const subj = pickSubject(p, sentenceLike && Math.random() < 0.6, eg);
+    const answer = form(v, t, p, subj);
+    const tenseLabel = TENSES[t];
+    const q = { style, mode, variant, v: v.inf, t, p, tenseLabel, hint: v.inf, grp: v.grp };
+    q.subj = subj;
+    q.answer = answer;
+    q.subjShown = subj.txt;
+
+    if (variant === 'bare') {
+      q.before = subj.txt; q.after = '';
+      q.full = subjectPart(subj, answer);
+      q.comp = '';
+      q.key = [v.inf, t, p, subj.txt, mode, 'bare'].join('|');
+    } else {
+      const s = makeSentence(v, t, subj, null);
+      q.comp = s.comp;
+      q.compKey = compKey(s.compDef);
+      const tail = [s.comp, s.time].filter(Boolean).join(' ');
+      q.before = cap(subj.txt);
+      q.after = tail ? tail + '.' : '.';
+      q.full = cap(subjectPart(subj, answer)) + (tail ? ' ' + tail : '') + '.';
+      q.key = [v.inf, t, p, subj.txt, q.compKey, mode, variant].join('|');
+      if (variant === 'hidden') q.hint = '';
+    }
+
+    if (mode === 'mc') {
+      if (variant === 'sentpick') {
+        q.instr = 'Quelle phrase est correcte ?';
+        const ds = chooseDistractors(v, t, p, subj, 3);
+        const rest = q.full.slice(cap(subjectPart(subj, answer)).length); // " complément."
+        const opts2 = [{ text: q.full, ok: true }];
+        ds.forEach((d) => opts2.push({ text: cap(subjectPart(subj, d.s)) + rest, ok: false, why: explainWrong(v, t, p, subj, d.s) }));
+        // faute d'élision « Je ai »
+        if (subj.p === 0 && VOWEL.test(answer)) {
+          const bad = cap('je ' + answer) + rest;
+          if (!opts2.some((o) => o.text === bad)) {
+            opts2.splice(1 + Math.floor(Math.random() * 2), 1, { text: bad, ok: false, why: 'Devant une voyelle ou un h muet, « je » devient « j\u2019 » : ' + subjectPart(subj, answer) + '.' });
+          }
+        }
+        q.options = shuffle(opts2.slice(0, 4));
+        q.hint = '';
+        q.before = ''; q.after = '';
+      } else {
+        q.instr = variant === 'hidden' ? 'Être ou avoir ? Choisis le bon mot.' : 'Choisis la bonne forme du verbe.';
+        const ds = chooseDistractors(v, t, p, subj, 3);
+        q.options = shuffle([{ text: answer, ok: true }].concat(ds.map((d) => ({ text: d.s, ok: false }))));
+      }
+      if (q.options.length < 3) return buildQuestion(opts, forced);
+    } else {
+      q.instr = 'Écris la bonne forme du verbe.';
+    }
+    if (variant === 'sentence' || variant === 'hidden') {
+      q.ruleComp = typeof q.comp === 'string' ? q.comp : '';
+    }
+    if (q.mode === 'mc' && variant !== 'sentpick') q.options.forEach((o) => { o.why = o.ok ? '' : explainWrong(v, t, p, subj, o.text); });
+    return q;
+  }
+
+  function buildTable(v, t) {
+    const rows = tableRows(v, t);
+    return {
+      style: 'table', mode: 'table', variant: 'table', v: v.inf, t, grp: v.grp, tenseLabel: TENSES[t], hint: v.inf,
+      instr: 'Conjugue le verbe à toutes les personnes.',
+      rows, key: [v.inf, t, 'table'].join('|')
+    };
+  }
+
+  /* Correction d'une réponse écrite */
+  function checkTyped(expected, input, p) {
+    const e = norm(expected);
+    const raw = norm(input);
+    if (!raw) return { ok: false, empty: true };
+    const cands = [raw, stripPron(raw)];
+    if (cands.some((c) => c === e)) return { ok: true };
+    if (cands.some((c) => fold(c) === fold(e))) return { ok: false, almost: true };
+    return { ok: false };
+  }
+
+  /* Combien de questions différentes ? */
+  function countVariants() {
+    let total = 0;
+    VERBS.forEach((v) => {
+      const comps = v.comps.length;
+      TENSE_KEYS.forEach((t) => {
+        const eg = needsGender(v, t);
+        // personnes × sujets (pronom ou nom) × compléments × marqueur de temps (6 versions)
+        const subjects = eg ? 4 + 15 + 9 : 6 + 15 + 4 + 3 + 9;
+        total += subjects * comps * 6;
+        // formes seules + tableaux
+        total += eg ? 4 : 6;
+        total += 1;
+      });
+    });
+    return total;
+  }
+
+  const api = {
+    TENSES, TENSE_KEYS, PRON_LABEL, VERBS, V, form, withPron, tableRows, refRows, buildQuestion, checkTyped, explainWrong,
+    ruleTip, norm, stripPron, fold, needsGender, countVariants, subjectPart, cap, ppAgree
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FR = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Interface — Je conjugue */
+(function () {
+  'use strict';
+  const FR = window.FR;
+  const app = document.getElementById('app');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* ---------------- Stockage (facultatif) ---------------- */
+  const KEY = 'jeconjugue.v1';
+  const DEFAULTS = { style: 'mix', group: 'ea', verb: '', tense: 'pres', count: 20, sound: true };
+  const freshData = () => ({ answered: 0, correct: 0, xp: 0, bestStreak: 0, sessions: 0, byVerb: {}, errors: {}, lastDay: '', dayStreak: 0, days: 0 });
+  let settings = Object.assign({}, DEFAULTS);
+  let data = freshData();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      settings = Object.assign({}, DEFAULTS, o.settings);
+      data = Object.assign(freshData(), o.data);
+    }
+  } catch (e) { /* pas de stockage : l'appli marche quand même */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ settings, data })); } catch (e) { /* ignore */ } }
+
+  let screen = 'home';
+  let session = null;
+  let refState = { verb: 'être', tense: 'pres' };
+
+  /* ---------------- Icônes ---------------- */
+  const ICONS = {
+    shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+    pencil: '<path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3"/>',
+    lines: '<path d="M4 6h16M4 11h10M4 16h16M4 21h8"/>',
+    grid: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>',
+    speaker: '<path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>',
+    book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM5 17a3 3 0 013-3h10"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    redo: '<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>'
+  };
+  const icon = (n) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>';
+  const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>';
+
+  /* ---------------- Son et voix ---------------- */
+  let actx = null;
+  function beep(ok) {
+    if (!settings.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const notes = ok ? [660, 880] : [220, 180];
+      notes.forEach((f, i) => {
+        const o = actx.createOscillator(); const g = actx.createGain();
+        o.type = ok ? 'sine' : 'triangle'; o.frequency.value = f;
+        const t0 = actx.currentTime + i * 0.11;
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+        o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + 0.22);
+      });
+    } catch (e) { /* ignore */ }
+  }
+  const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  function speak(text) {
+    if (!canSpeak) return;
+    try {
+      const u = new SpeechSynthesisUtterance(text.replace(/’/g, '\''));
+      u.lang = 'fr-FR'; u.rate = 0.9;
+      const v = speechSynthesis.getVoices().find((x) => /^fr/i.test(x.lang));
+      if (v) u.voice = v;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ---------------- Statistiques ---------------- */
+  function today() { return new Date().toLocaleDateString('sv-SE'); }
+  function touchDay() {
+    const t = today();
+    if (data.lastDay === t) return;
+    const y = new Date(Date.now() - 864e5).toLocaleDateString('sv-SE');
+    data.dayStreak = data.lastDay === y ? data.dayStreak + 1 : 1;
+    data.lastDay = t; data.days += 1;
+  }
+  function record(vInf, t, p, ok) {
+    data.answered += 1; if (ok) data.correct += 1;
+    const bv = data.byVerb[vInf] || (data.byVerb[vInf] = { ok: 0, ko: 0 });
+    ok ? bv.ok++ : bv.ko++;
+    const k = vInf + '|' + t + '|' + p;
+    if (!ok) {
+      const e = data.errors[k] || { v: vInf, t, p, n: 0, ok: 0 };
+      e.n += 1; e.ok = 0; data.errors[k] = e;
+    } else if (data.errors[k]) {
+      data.errors[k].ok += 1;
+      if (data.errors[k].ok >= 2) delete data.errors[k];
+    }
+  }
+  const errorList = () => Object.keys(data.errors).map((k) => data.errors[k]);
+  function matchesFilter(e) {
+    const v = FR.V[e.v];
+    if (!v) return false;
+    if (settings.verb) return e.v === settings.verb;
+    const g = settings.group;
+    const gOk = g === 'all' || (g === 'ea' && v.grp === 'ea') || (g === 'etre' && e.v === 'être') || (g === 'avoir' && e.v === 'avoir') || String(v.grp) === String(g);
+    return gOk && (settings.tense === 'mix' || settings.tense === e.t);
+  }
+
+  /* ---------------- Accueil ---------------- */
+  const STYLES = [
+    ['mix', 'Mélange', 'Un peu de tout', 'shuffle'],
+    ['choose', 'Choisis', 'Choix multiple', 'check'],
+    ['write', 'Écris', 'Tape la réponse', 'pencil'],
+    ['phrase', 'Phrases', 'Complète la phrase', 'lines'],
+    ['table', 'Tableau', 'Toute la conjugaison', 'grid']
+  ];
+  const GROUPS = [
+    ['ea', 'Être et avoir', ''], ['etre', 'Être', ''], ['avoir', 'Avoir', ''],
+    ['1', '1er groupe', 'parler, manger'], ['2', '2e groupe', 'finir, choisir'], ['3', '3e groupe', 'aller, faire, prendre'],
+    ['all', 'Tous les verbes', '']
+  ];
+  const TENSES = [['pres', 'Présent', 'pour commencer'], ['pc', 'Passé composé', ''], ['imp', 'Imparfait', ''], ['fut', 'Futur simple', ''], ['fp', 'Futur proche', ''], ['mix', 'Tous les temps', '']];
+
+  function verbOptions(selected, withEmpty) {
+    const groups = [['ea', 'Être et avoir'], [1, '1er groupe'], [2, '2e groupe'], [3, '3e groupe']];
+    let h = withEmpty ? '<option value="">Tous les verbes du choix</option>' : '';
+    groups.forEach(([g, label]) => {
+      h += '<optgroup label="' + label + '">';
+      FR.VERBS.filter((v) => v.grp === g).forEach((v) => { h += '<option value="' + esc(v.inf) + '"' + (v.inf === selected ? ' selected' : '') + '>' + esc(v.inf) + '</option>'; });
+      h += '</optgroup>';
+    });
+    return h;
+  }
+
+  function recap() {
+    const st = STYLES.find((s) => s[0] === settings.style)[1];
+    const gr = settings.verb ? settings.verb : GROUPS.find((g) => g[0] === settings.group)[1];
+    const te = TENSES.find((t) => t[0] === settings.tense)[1];
+    return st + ' · ' + gr + ' · ' + te + ' · ' + (settings.count ? settings.count + ' questions' : 'sans fin');
+  }
+
+  function weakVerbs() {
+    return Object.keys(data.byVerb).map((k) => ({ inf: k, ko: data.byVerb[k].ko, n: data.byVerb[k].ok + data.byVerb[k].ko }))
+      .filter((x) => x.ko >= 2 && x.ko / x.n >= 0.25).sort((a, b) => b.ko / b.n - a.ko / a.n || b.ko - a.ko).slice(0, 4);
+  }
+
+  function renderHome() {
+    const pct = data.answered ? Math.round((data.correct / data.answered) * 100) : 0;
+    const nErr = errorList().length;
+    const weak = weakVerbs();
+    app.innerHTML =
+      '<header class="hero"><h1><span>Je conjugue !</span></h1><p>Entraîne-toi avec les verbes : être, avoir, et tous les autres.</p></header>' +
+
+      '<section class="sec" aria-labelledby="h-ex"><h2 id="h-ex"><b>1</b>Quel exercice ?</h2><div class="styles">' +
+      STYLES.map((s) => '<button class="style-card" data-act="style" data-v="' + s[0] + '" aria-pressed="' + (settings.style === s[0]) + '">' + icon(s[3]) + '<strong>' + s[1] + '</strong><span>' + s[2] + '</span></button>').join('') +
+      '</div></section>' +
+
+      '<section class="sec" aria-labelledby="h-vb"><h2 id="h-vb"><b>2</b>Quels verbes ?</h2><div class="chips">' +
+      GROUPS.map((g) => '<button class="chip" data-act="group" data-v="' + g[0] + '" aria-pressed="' + (!settings.verb && settings.group === g[0]) + '">' + g[1] + (g[2] ? '<small>' + g[2] + '</small>' : '') + '</button>').join('') +
+      '</div><label class="field-label" for="verbSel">Ou un seul verbe</label><select id="verbSel" data-act="verb">' + verbOptions(settings.verb, true) + '</select></section>' +
+
+      '<section class="sec" aria-labelledby="h-te"><h2 id="h-te"><b>3</b>Quel temps ?</h2><div class="chips">' +
+      TENSES.map((t) => '<button class="chip" data-act="tense" data-v="' + t[0] + '" aria-pressed="' + (settings.tense === t[0]) + '">' + t[1] + (t[2] ? '<small>' + t[2] + '</small>' : '') + '</button>').join('') +
+      '</div></section>' +
+
+      '<section class="sec" aria-labelledby="h-nb"><h2 id="h-nb"><b>4</b>Combien de questions ?</h2><div class="chips">' +
+      [10, 20, 30, 0].map((n) => '<button class="chip" data-act="count" data-v="' + n + '" aria-pressed="' + (settings.count === n) + '">' + (n ? n : 'Sans fin') + '</button>').join('') +
+      '</div></section>' +
+
+      '<section class="sec" aria-labelledby="h-pr"><h2 id="h-pr">Mes progrès</h2><div class="card"><div class="stats">' +
+      '<div><b>' + data.answered + '</b><span>réponses</span></div><div><b>' + (data.answered ? pct + '%' : '–') + '</b><span>réussies</span></div>' +
+      '<div><b>' + data.xp + '</b><span>points</span></div><div><b>' + data.dayStreak + '</b><span>jours de suite</span></div></div>' +
+      (nErr || weak.length ? '<div class="weak">' +
+        (nErr ? '<p>' + nErr + ' ' + (nErr > 1 ? 'formes à revoir' : 'forme à revoir') + '</p><button class="btn mark small" data-act="review">' + icon('redo') + 'Revoir mes erreurs</button>' : '') +
+        (weak.length ? '<p style="margin-top:14px">Verbes à travailler</p><div class="chips">' + weak.map((w) => '<button class="chip" data-act="focus" data-v="' + esc(w.inf) + '">' + esc(w.inf) + '</button>').join('') + '</div>' : '') +
+        '</div>' : '<p class="muted" style="margin-top:12px;font-weight:600;text-align:center">Tes résultats apparaissent ici après ta première série.</p>') +
+      '</div></section>' +
+
+      '<div class="footer-links"><button class="btn ghost small" data-act="ref">' + icon('book') + 'Aide-mémoire</button>' +
+      '<button class="btn ghost small" data-act="sound" aria-pressed="' + settings.sound + '">' + icon('speaker') + 'Sons : ' + (settings.sound ? 'oui' : 'non') + '</button>' +
+      '<button class="btn ghost small" data-act="reset">Effacer mes progrès</button></div>' +
+
+      '<div class="startbar"><p class="recap">' + esc(recap()) + '</p><button class="btn primary" data-act="start">C’est parti !</button></div>';
+  }
+
+  /* ---------------- Session ---------------- */
+  function startSession(review) {
+    touchDay();
+    const opts = { style: settings.style, group: settings.group, verb: settings.verb, tense: settings.tense };
+    session = { opts, review: !!review, total: settings.count, done: 0, score: 0, helped: 0, streak: 0, best: 0, xp: 0, q: null, answered: false, results: [], seen: new Set(), queue: [] };
+    if (review) {
+      session.queue = shuffle(errorList()).slice(0, 12);
+      session.total = session.queue.length;
+      if (!session.total) { screen = 'home'; return render(); }
+    }
+    screen = 'quiz';
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    const S = session;
+    let q = null;
+    if (S.review) {
+      const e = S.queue[S.done];
+      q = FR.buildQuestion({ style: pick(['choose', 'write', 'phrase']) }, { v: e.v, t: e.t, p: e.p });
+    } else {
+      const weak = errorList().filter(matchesFilter);
+      for (let i = 0; i < 40; i++) {
+        let forced = null;
+        if (weak.length && Math.random() < 0.2 && S.opts.style !== 'table') { const e = pick(weak); forced = { v: e.v, t: e.t, p: e.p }; }
+        const c = FR.buildQuestion(S.opts, forced);
+        if (!S.seen.has(c.key)) { q = c; break; }
+        q = c;
+      }
+    }
+    S.seen.add(q.key);
+    S.q = q; S.answered = false; S.helpShown = false; S.triedAlmost = false; S.last = null;
+    screen = 'quiz';
+    render();
+    const first = app.querySelector('input');
+    if (first && window.matchMedia('(hover: hover)').matches) first.focus();
+  }
+
+  const PRAISE = ['Bravo !', 'Très bien !', 'Parfait !', 'Excellent !', 'Super !', 'Bien joué !'];
+  const OOPS = ['Pas tout à fait', 'Oups, pas cette fois', 'Presque, regarde bien', 'Ce n’est pas ça'];
+
+  function finish(ok, userText, extra) {
+    const S = session, q = S.q;
+    S.answered = true;
+    const helped = S.helpShown;
+    const good = ok && !helped;
+    if (good) { S.score += 1; S.streak += 1; S.best = Math.max(S.best, S.streak); const gain = 10 + Math.min(S.streak - 1, 5) * 2; S.xp += gain; data.xp += gain; }
+    else { S.streak = 0; }
+    if (helped && ok) S.helped += 1;
+    if (!(helped && ok)) record(q.v, q.t, q.p, ok);
+    data.bestStreak = Math.max(data.bestStreak, S.best);
+    S.results.push({ q, ok: good, helped: helped && ok, text: userText });
+    S.last = Object.assign({ ok, good, helped, text: userText }, extra || {});
+    S.done += 1;
+    save();
+    beep(good || (helped && ok));
+    render();
+    const nx = app.querySelector('[data-act="next"]');
+    if (nx) nx.focus({ preventScroll: true });
+    const fb = app.querySelector('.fb');
+    if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function answerChoice(i) {
+    const S = session; if (!S || S.answered || !S.q.options) return;
+    const o = S.q.options[i]; if (!o) return;
+    S.chosen = i;
+    finish(o.ok, o.text, { why: o.ok ? '' : o.why });
+  }
+
+  function answerTyped() {
+    const S = session; if (!S || S.answered) return;
+    const inp = app.querySelector('#ans'); if (!inp) return;
+    const r = FR.checkTyped(S.q.answer, inp.value, S.q.p);
+    if (r.empty) { const n = app.querySelector('.note'); if (n) n.textContent = 'Écris ta réponse d’abord.'; inp.focus(); return; }
+    if (r.almost && !S.triedAlmost) {
+      S.triedAlmost = true;
+      const n = app.querySelector('.note'); if (n) n.textContent = 'Presque ! Vérifie les accents et réessaie.';
+      inp.focus(); return;
+    }
+    const why = r.ok ? '' : FR.explainWrong(FR.V[S.q.v], S.q.t, S.q.p, S.q.subj, inp.value);
+    finish(r.ok, inp.value.trim(), { why });
+  }
+
+  function answerTable() {
+    const S = session; if (!S || S.answered) return;
+    const q = S.q;
+    const rows = q.rows.map((r, i) => {
+      const v = (app.querySelector('#t' + i) || {}).value || '';
+      const c = FR.checkTyped(r.answer, v, r.p);
+      return { r, v: v.trim(), ok: !!c.ok, almost: !!c.almost };
+    });
+    if (rows.every((x) => !x.v)) { const n = app.querySelector('.note'); if (n) n.textContent = 'Remplis au moins une ligne.'; return; }
+    const nOk = rows.filter((x) => x.ok).length;
+    // statistiques par ligne
+    rows.forEach((x) => record(q.v, q.t, x.r.p, x.ok));
+    const all = nOk === rows.length;
+    const S2 = session;
+    S2.answered = true;
+    if (all && !S2.helpShown) { S2.score += 1; S2.streak += 1; S2.best = Math.max(S2.best, S2.streak); const g = 10 + Math.min(S2.streak - 1, 5) * 2 + 10; S2.xp += g; data.xp += g; }
+    else { S2.streak = 0; const g = nOk * 2; S2.xp += g; data.xp += g; }
+    data.bestStreak = Math.max(data.bestStreak, S2.best);
+    S2.results.push({ q, ok: all, partial: nOk, text: '', rows });
+    S2.last = { ok: all, good: all, rows, nOk };
+    S2.done += 1;
+    save(); beep(all); render();
+    const nx = app.querySelector('[data-act="next"]'); if (nx) nx.focus({ preventScroll: true });
+    const fb = app.querySelector('.fb'); if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function afterQuestion() {
+    const S = session;
+    if (S.total && S.done >= S.total) return endSession();
+    nextQuestion();
+  }
+  function endSession() {
+    const S = session;
+    if (S.done > 0) { data.sessions += 1; save(); }
+    screen = 'summary'; render();
+  }
+
+  /* ---------------- Rendu : question ---------------- */
+  function refTableHtml(vInf, t, hiP) {
+    const v = FR.V[vInf];
+    const rows = FR.refRows(v, t);
+    return '<table class="reftable"><tbody>' + rows.map((r) => '<tr' + (hiP != null && r.p === hiP ? ' class="hi"' : '') + '><td>' + esc(r.text) + '</td></tr>').join('') + '</tbody></table>';
+  }
+
+  function highlightFull(q) {
+    const i = q.full.lastIndexOf(q.answer);
+    if (i < 0) return esc(q.full);
+    return esc(q.full.slice(0, i)) + '<mark>' + esc(q.answer) + '</mark>' + esc(q.full.slice(i + q.answer.length));
+  }
+
+  function promptHtml(q, S) {
+    if (q.variant === 'sentpick') return '<p class="instr" style="font-size:20px;margin-bottom:16px">' + esc(q.instr) + '</p>';
+    let blank;
+    if (S.answered && S.last) {
+      const cls = S.last.ok ? 'ok' : 'bad';
+      blank = '<span class="filled ok">' + esc(q.answer) + '</span>';
+    } else blank = '<span class="blank"></span>';
+    return '<p class="instr">' + esc(q.instr) + '</p><p class="prompt">' + (q.before ? esc(q.before) + ' ' : '') + blank + (q.after ? ' ' + esc(q.after) : '') + '</p>';
+  }
+
+  function feedbackHtml(q, S) {
+    const L = S.last;
+    const good = L.good, helped = L.helped && L.ok;
+    let cls = good ? '' : helped ? 'helped' : 'bad';
+    let title = good ? pick(PRAISE) : helped ? 'Juste, mais avec l’aide' : pick(OOPS);
+    if (q.mode === 'table') title = L.ok ? pick(PRAISE) : L.nOk + ' sur ' + q.rows.length + ' justes';
+    let h = '<div class="fb ' + cls + '" role="status"><h3>' + esc(title) + '</h3>';
+    if (q.mode !== 'table') {
+      h += '<p class="full">' + highlightFull(q) + '</p>';
+      if (!L.ok) h += '<p class="why">Ta réponse : <s>' + esc(L.text || '—') + '</s></p>';
+      if (L.why) h += '<p class="why">' + esc(L.why) + '</p>';
+    }
+    if (q.mode === 'table' && !L.ok) h += '<p class="why">Les bonnes réponses sont écrites en vert sous chaque ligne.</p>';
+    const tips = FR.ruleTip(FR.V[q.v], q.t, q.mode === 'table' ? '' : q.ruleComp).slice(0, 2);
+    tips.forEach((t) => { h += '<p class="tip">' + esc(t) + '</p>'; });
+    h += '<details' + (L.ok ? '' : ' open') + '><summary>' + esc(q.v) + ' · ' + esc(q.tenseLabel.toLowerCase()) + '</summary>' + refTableHtml(q.v, q.t, q.mode === 'table' ? null : q.p) + '</details>';
+    h += '<div class="acts">' + (canSpeak && q.mode !== 'table' ? '<button class="btn ghost" data-act="speak">' + icon('speaker') + 'Écouter</button>' : '') +
+      '<button class="btn primary" data-act="next">' + (S.total && S.done >= S.total ? 'Voir mon résultat' : 'Suivant') + '</button></div></div>';
+    return h;
+  }
+
+  function renderQuiz() {
+    const S = session, q = S.q;
+    const n = Math.min(S.total || S.done + 1, S.done + (S.answered ? 0 : 1));
+    const pct = S.total ? Math.round((S.done / S.total) * 100) : 0;
+    let h = '<div class="qtop"><button class="btn ghost" data-act="quit" aria-label="Arrêter">' + icon('back') + '</button>' +
+      '<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + (S.total ? pct : Math.min(100, S.done * 5)) + '%"></i></div>' +
+      (S.streak > 1 ? '<span class="streak">' + FLAME + S.streak + '</span>' : '') +
+      '<span class="count">' + n + (S.total ? '/' + S.total : '') + '</span></div>';
+
+    h += '<article class="card q"><div class="tags"><span class="tag tense">' + esc(q.tenseLabel) + '</span>' +
+      (q.hint ? '<span class="tag verb">' + esc(q.hint) + '</span>' : '') + '</div>';
+
+    if (q.mode === 'table') {
+      h += '<p class="instr">' + esc(q.instr) + '</p><div class="trows">';
+      q.rows.forEach((r, i) => {
+        const res = S.last && S.last.rows ? S.last.rows[i] : null;
+        h += '<div class="trow"><label for="t' + i + '">' + esc(r.label) + '</label><input id="t' + i + '" data-row="' + i + '" type="text" inputmode="text" lang="fr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="…" ' +
+          (res ? 'value="' + esc(res.v) + '" readonly class="' + (res.ok ? 'ok' : 'bad') + '"' : '') + '>' +
+          '<span class="res" aria-hidden="true">' + (res ? (res.ok ? '✓' : '✗') : '') + '</span>' +
+          (res && !res.ok ? '<div class="fix">' + esc(FR.withPron(r.p, r.answer, r.pron)) + '</div>' : '') + '</div>';
+      });
+      h += '</div>';
+      if (!S.answered) {
+        h += accentKeys() + '<p class="note" aria-live="polite"></p><div class="row" style="margin-top:6px"><button class="btn primary" data-act="check">Vérifier</button></div>';
+      }
+    } else {
+      h += promptHtml(q, S);
+      if (q.mode === 'mc') {
+        const long = q.variant === 'sentpick' || q.options.some((o) => o.text.length > 22);
+        h += '<div class="opts' + (long ? ' long' : '') + '">' + q.options.map((o, i) => {
+          let c = 'opt';
+          if (S.answered) c += o.ok ? ' good' : S.chosen === i ? ' bad' : ' dim';
+          return '<button class="' + c + '" data-act="opt" data-i="' + i + '"' + (S.answered ? ' disabled' : '') + '><kbd>' + (i + 1) + '</kbd><span>' + esc(o.text) + '</span></button>';
+        }).join('') + '</div>';
+      } else {
+        const cls = S.answered ? (S.last.ok ? 'ok' : 'bad') : '';
+        h += '<div class="typebox"><input id="ans" type="text" lang="fr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Écris ici" ' +
+          (S.answered ? 'value="' + esc(S.last.text) + '" readonly class="' + cls + '"' : '') + ' aria-label="Ta réponse">' +
+          (S.answered ? '' : '<button class="btn primary" data-act="check">Valider</button>') + '</div>';
+        if (!S.answered) h += accentKeys() + '<p class="note" aria-live="polite"></p>';
+      }
+      if (!S.answered && q.mode !== 'table') {
+        h += '<div class="help">' + (S.helpShown
+          ? '<div class="card" style="box-shadow:none;padding:10px 12px">' + refTableHtml(q.v, q.t, null) + '</div>'
+          : '<button class="btn ghost small" data-act="help">' + icon('bulb') + 'Aide : voir le tableau</button>') + '</div>';
+      }
+    }
+    if (S.answered && S.last) h += feedbackHtml(q, S);
+    h += '</article>';
+    app.innerHTML = h;
+  }
+
+  function accentKeys() {
+    return '<div class="accents" role="group" aria-label="Lettres avec accents">' +
+      ['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ï', 'ô', 'ù', 'û', 'ë', 'œ', '’'].map((c) => '<button type="button" data-act="key" data-c="' + c + '" aria-label="' + (c === '’' ? 'apostrophe' : c) + '">' + c + '</button>').join('') + '</div>';
+  }
+
+  /* ---------------- Résumé ---------------- */
+  function renderSummary() {
+    const S = session;
+    const gradable = S.results.length;
+    const score = S.score;
+    const pct = gradable ? Math.round((score / gradable) * 100) : 0;
+    const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    const msg = !gradable ? 'À bientôt !' : stars === 3 ? 'Magnifique !' : stars === 2 ? 'Très bien !' : stars === 1 ? 'Bon début !' : 'On recommence ?';
+    const wrong = S.results.filter((r) => !r.ok);
+    let h = '<section class="card summary"><h2>' + msg + '</h2><div class="stars" aria-label="' + stars + ' étoiles sur 3">' +
+      [0, 1, 2].map((i) => STAR.replace('<svg', '<svg class="' + (i < stars ? 'on' : '') + '"')).join('') + '</div>' +
+      '<p class="big">' + score + '<span class="muted" style="font-size:28px"> / ' + gradable + '</span></p>' +
+      '<div class="sumgrid"><div><b>+' + S.xp + '</b>points</div><div><b>' + S.best + '</b>meilleure série</div>' + (S.helped ? '<div><b>' + S.helped + '</b>avec aide</div>' : '') + '</div>';
+    if (wrong.length) {
+      h += '<div class="todo"><h3>À revoir</h3><ul>' + wrong.slice(0, 12).map((r) => {
+        const q = r.q;
+        if (q.mode === 'table') return '<li>' + esc(q.v) + ' · ' + esc(q.tenseLabel.toLowerCase()) + '<span>' + (r.partial != null ? r.partial + ' lignes justes sur ' + q.rows.length : '') + '</span></li>';
+        return '<li>' + esc(q.full) + '<span>' + (r.helped ? 'avec l’aide' : 'tu as écrit : ' + esc(r.text || '—')) + '</span></li>';
+      }).join('') + '</ul></div>';
+    }
+    h += '<div class="acts"><button class="btn primary" data-act="again">' + icon('redo') + 'Rejouer</button>' +
+      (errorList().length ? '<button class="btn mark" data-act="review">Revoir mes erreurs</button>' : '') +
+      '<button class="btn ghost" data-act="home">Accueil</button></div></section>';
+    app.innerHTML = h;
+  }
+
+  /* ---------------- Aide-mémoire ---------------- */
+  function renderRef() {
+    const v = FR.V[refState.verb];
+    let h = '<div class="refhead"><button class="btn ghost small" data-act="home" aria-label="Retour">' + icon('back') + '</button><h2>Aide-mémoire</h2></div>' +
+      '<label class="field-label" for="refSel">Choisis un verbe</label><select id="refSel" data-act="refverb">' + verbOptions(refState.verb, false) + '</select>' +
+      '<div class="chips" style="margin-top:14px">' + FR.TENSE_KEYS.map((t) => '<button class="chip" data-act="reftense" data-v="' + t + '" aria-pressed="' + (refState.tense === t) + '">' + FR.TENSES[t] + '</button>').join('') + '</div>' +
+      '<div class="card" style="margin-top:16px"><p class="refverb">' + esc(v.inf) + '</p>' + refTableHtml(v.inf, refState.tense, null) +
+      '<p class="muted" style="margin-top:10px;font-weight:600;font-size:15px">' + esc(FR.ruleTip(v, refState.tense, '').slice(0, 2).join(' ')) + '</p></div>';
+    app.innerHTML = h;
+  }
+
+  function render() {
+    if (screen === 'home') renderHome();
+    else if (screen === 'quiz') renderQuiz();
+    else if (screen === 'summary') renderSummary();
+    else if (screen === 'ref') renderRef();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- Événements ---------------- */
+  function insertAtCursor(input, text) {
+    const s = input.selectionStart == null ? input.value.length : input.selectionStart;
+    const e = input.selectionEnd == null ? s : input.selectionEnd;
+    input.setRangeText(text, s, e, 'end');
+    input.focus();
+  }
+  let lastFocused = null;
+  document.addEventListener('focusin', (e) => { if (e.target && e.target.tagName === 'INPUT') lastFocused = e.target; });
+
+  // Les touches d'accents ne volent pas le focus (le clavier de l'iPad reste ouvert)
+  document.addEventListener('pointerdown', (e) => {
+    const k = e.target.closest && e.target.closest('[data-act="key"]');
+    if (k) e.preventDefault();
+  });
+
+  app.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.dataset.act, v = el.dataset.v;
+    switch (act) {
+      case 'style': settings.style = v; save(); renderHome(); break;
+      case 'group': settings.group = v; settings.verb = ''; save(); renderHome(); break;
+      case 'tense': settings.tense = v; save(); renderHome(); break;
+      case 'count': settings.count = Number(v); save(); renderHome(); break;
+      case 'focus': settings.verb = v; save(); renderHome(); break;
+      case 'sound': settings.sound = !settings.sound; save(); renderHome(); break;
+      case 'reset':
+        if (el.dataset.sure) { data = freshData(); save(); renderHome(); }
+        else { el.dataset.sure = '1'; el.textContent = 'Sûr ? Appuie encore'; }
+        break;
+      case 'start': startSession(false); break;
+      case 'review': startSession(true); break;
+      case 'again': startSession(session && session.review ? true : false); break;
+      case 'home': screen = 'home'; render(); break;
+      case 'ref': screen = 'ref'; render(); break;
+      case 'reftense': refState.tense = v; renderRef(); break;
+      case 'quit': if (session && session.done > 0) endSession(); else { screen = 'home'; render(); } break;
+      case 'opt': answerChoice(Number(el.dataset.i)); break;
+      case 'check': session.q.mode === 'table' ? answerTable() : answerTyped(); break;
+      case 'next': afterQuestion(); break;
+      case 'help': {
+        const cur = app.querySelector('#ans'); const val = cur ? cur.value : '';
+        session.helpShown = true; renderQuiz();
+        const n = app.querySelector('#ans'); if (n) { n.value = val; }
+        break;
+      }
+      case 'speak': if (session && session.q) speak(session.q.full); break;
+      case 'key': {
+        const inp = (lastFocused && document.body.contains(lastFocused) && !lastFocused.readOnly) ? lastFocused : app.querySelector('input:not([readonly])');
+        if (inp) insertAtCursor(inp, el.dataset.c);
+        break;
+      }
+    }
+  });
+
+  app.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.id === 'verbSel') { settings.verb = el.value; save(); renderHome(); }
+    if (el.id === 'refSel') { refState.verb = el.value; renderRef(); }
+  });
+
+  app.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const t = e.target;
+    if (t.id === 'ans') { e.preventDefault(); answerTyped(); }
+    else if (t.dataset && t.dataset.row != null) {
+      e.preventDefault();
+      const i = Number(t.dataset.row);
+      const nxt = app.querySelector('#t' + (i + 1));
+      if (nxt) nxt.focus(); else answerTable();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (screen !== 'quiz' || !session || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (session.answered) {
+      if (e.key === 'Enter' && tag !== 'button') { e.preventDefault(); afterQuestion(); }
+      return;
+    }
+    if (tag === 'input' || tag === 'select') return;
+    if (/^[1-4]$/.test(e.key) && session.q.mode === 'mc') answerChoice(Number(e.key) - 1);
+  });
+
+  if (canSpeak) { try { speechSynthesis.getVoices(); } catch (e) { /* ignore */ } }
+  render();
+})();
+
+</script>
+</body>
+</html>
