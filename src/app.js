@@ -427,7 +427,7 @@
 
     if (!S.answered) h += profRow(S.profMood || 'ready', S.profMsg || '');
     h += '<article class="card q"><div class="tags"><span class="tag tense">' + esc(q.tenseLabel) + '</span>' +
-      (q.hint ? '<span class="tag verb">' + esc(q.hint) + '</span>' : '') + '</div>';
+      (q.hint ? '<span class="tag verb">(' + esc(q.hint) + ')</span>' : '') + '</div>';
 
     if (q.mode === 'table') {
       h += '<p class="instr">' + esc(q.instr) + '</p><div class="trows">';
