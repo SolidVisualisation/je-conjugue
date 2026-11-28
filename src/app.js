@@ -44,6 +44,63 @@
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>';
   const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>';
 
+
+  /* ---------------- Professeur Plume ---------------- */
+  const OUT = '#1b2f78';
+  function profSvg(mood) {
+    const happyEyes = mood === 'happy' || mood === 'cheer';
+    const eyes = happyEyes
+      ? '<path d="M35 49 Q40 42 45 49 M55 49 Q60 42 65 49" fill="none" stroke="' + OUT + '" stroke-width="2.6" stroke-linecap="round"/>'
+      : '<circle cx="40" cy="47" r="2.4" fill="' + OUT + '"/><circle cx="60" cy="47" r="2.4" fill="' + OUT + '"/>';
+    const brows = mood === 'oops'
+      ? '<path d="M32 39 L47 33 M53 33 L68 39" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+      : '<path d="M32 34 Q40 30 47 34 M53 34 Q60 30 68 34" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
+    const mouth = mood === 'cheer' ? '<path d="M42 63 Q50 77 58 63 Z" fill="#8a2335" stroke="' + OUT + '" stroke-width="1.5" stroke-linejoin="round"/>'
+      : mood === 'happy' ? '<path d="M42 64 Q50 74 58 64" fill="none" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/>'
+      : mood === 'oops' ? '<path d="M44 66 Q50 69 56 66" fill="none" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/>'
+      : '<path d="M43 65 Q50 71 57 65" fill="none" stroke="' + OUT + '" stroke-width="2.4" stroke-linecap="round"/>';
+    const hand = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="6.5" fill="#f3cba5" stroke="' + OUT + '" stroke-width="2"/>';
+    let arms = '';
+    if (mood === 'hello') arms = '<g class="arm-r"><path d="M84 96 C93 84 94 72 91 62" stroke="#2c4a9e" stroke-width="10" stroke-linecap="round" fill="none"/>' + hand(91, 58) + '</g>';
+    else if (mood === 'happy') arms = '<path d="M84 96 C93 86 94 78 91 72" stroke="#2c4a9e" stroke-width="10" stroke-linecap="round" fill="none"/>' + hand(91, 68) + '<path d="M91 63 L91 57" stroke="' + OUT + '" stroke-width="4.5" stroke-linecap="round"/>';
+    else if (mood === 'cheer') arms = '<path d="M16 96 C6 84 6 68 9 58 M84 96 C94 84 94 68 91 58" stroke="#2c4a9e" stroke-width="10" stroke-linecap="round" fill="none"/>' + hand(9, 54) + hand(91, 54);
+    const spark = mood === 'cheer'
+      ? '<path d="M18 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd23f" stroke="' + OUT + '" stroke-width="1"/><path d="M82 10 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" fill="#ffd23f" stroke="' + OUT + '" stroke-width="1"/>' : '';
+    const cheeks = happyEyes ? '<circle cx="34" cy="58" r="4" fill="#f08a8a" opacity=".55"/><circle cx="66" cy="58" r="4" fill="#f08a8a" opacity=".55"/>' : '';
+    return '<svg class="prof-svg" viewBox="0 0 100 110" role="img" aria-label="Professeur Plume" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M12 110 C12 82 30 74 50 74 C70 74 88 82 88 110 Z" fill="#2c4a9e" stroke="' + OUT + '" stroke-width="2"/>' + arms +
+      '<rect x="44" y="64" width="12" height="13" fill="#e8b88f"/><path d="M40 76 L50 93 L60 76 Z" fill="#fff" stroke="' + OUT + '" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<path d="M50 83 L37 76 L37 90 Z M50 83 L63 76 L63 90 Z" fill="#c0394f" stroke="' + OUT + '" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="83" r="3.2" fill="#a02c40"/>' +
+      '<circle cx="24" cy="50" r="8" fill="#f4f1ea" stroke="' + OUT + '" stroke-width="2"/><circle cx="76" cy="50" r="8" fill="#f4f1ea" stroke="' + OUT + '" stroke-width="2"/>' +
+      '<ellipse cx="50" cy="47" rx="25" ry="27" fill="#f3cba5" stroke="' + OUT + '" stroke-width="2"/>' +
+      '<path d="M21 36 C20 14 44 7 58 9 C77 11 83 26 79 38 C70 31 30 31 21 36Z" fill="#c0394f" stroke="' + OUT + '" stroke-width="2" stroke-linejoin="round"/><circle cx="58" cy="8" r="2.8" fill="#a02c40" stroke="' + OUT + '" stroke-width="1.2"/>' +
+      cheeks + brows + eyes +
+      '<circle cx="40" cy="47" r="9" fill="#fff" fill-opacity=".45" stroke="' + OUT + '" stroke-width="2.2"/><circle cx="60" cy="47" r="9" fill="#fff" fill-opacity=".45" stroke="' + OUT + '" stroke-width="2.2"/><path d="M49 46 L51 46" stroke="' + OUT + '" stroke-width="2.2"/>' +
+      '<path d="M35 58 Q43 52 50 57 Q57 52 65 58 Q57 63 50 60 Q43 63 35 58Z" fill="#f4f1ea" stroke="' + OUT + '" stroke-width="1.5" stroke-linejoin="round"/>' + mouth + spark + '</svg>';
+  }
+  function profRow(mood, msg, big) {
+    return '<div class="prof prof--' + mood + (big ? ' prof--big' : '') + '">' + profSvg(mood) + '<p class="bubble">' + esc(msg) + '</p></div>';
+  }
+  const SAY = {
+    ready: ['Prends ton temps, tu peux y arriver !', 'Lis bien la phrase avant de répondre.', 'Demande-toi qui fait l’action : je, tu, il…', 'Chaque erreur t’aide à progresser !', 'Courage, tu es sur la bonne voie !', 'Respire, réfléchis, et lance-toi !'],
+    right: ['Bravo ! C’est exactement ça !', 'Excellent travail !', 'Magnifique, continue comme ça !', 'Parfait ! Tu progresses vite !', 'Très bien ! Je suis fier de toi !', 'Voilà ! Tu as bien réfléchi !'],
+    wrong: ['Ce n’est pas grave, on apprend en se trompant.', 'Presque ! Regarde bien la bonne réponse.', 'Pas de souci, ça va venir !', 'Courage ! Chaque erreur t’aide à progresser.', 'On y arrive petit à petit. Continue !']
+  };
+  const pickMsg = (k) => pick(SAY[k]);
+  function streakMsg(n) {
+    if (n >= 10) return n + ' bonnes réponses de suite ! Incroyable !';
+    if (n >= 5) return n + ' de suite ! Tu es en feu !';
+    if (n >= 3) return n + ' de suite ! Formidable !';
+    return null;
+  }
+  function homeProf() {
+    const h = new Date().getHours();
+    const hello = h < 5 || h >= 18 ? 'Bonsoir !' : h < 12 ? 'Bonjour !' : 'Bon après-midi !';
+    if (data.dayStreak > 1) return { mood: 'happy', msg: hello + ' Déjà ' + data.dayStreak + ' jours de suite : bravo, continue !' };
+    if (data.answered > 0) return { mood: 'hello', msg: hello + ' Content de te revoir. On conjugue ensemble ?' };
+    return { mood: 'hello', msg: hello + ' Je suis le Professeur Plume. Je suis là pour t’aider à conjuguer !' };
+  }
+
   /* ---------------- Son et voix ---------------- */
   let actx = null;
   function beep(ok) {
@@ -149,6 +206,7 @@
     const weak = weakVerbs();
     app.innerHTML =
       '<header class="hero"><h1><span>Je conjugue !</span></h1><p>Entraîne-toi avec les verbes : être, avoir, et tous les autres.</p></header>' +
+      (function () { const hp = homeProf(); return profRow(hp.mood, hp.msg, true); })() +
 
       '<section class="sec" aria-labelledby="h-ex"><h2 id="h-ex"><b>1</b>Quel exercice ?</h2><div class="styles">' +
       STYLES.map((s) => '<button class="style-card" data-act="style" data-v="' + s[0] + '" aria-pressed="' + (settings.style === s[0]) + '">' + icon(s[3]) + '<strong>' + s[1] + '</strong><span>' + s[2] + '</span></button>').join('') +
@@ -214,6 +272,8 @@
     }
     S.seen.add(q.key);
     S.q = q; S.answered = false; S.helpShown = false; S.triedAlmost = false; S.last = null;
+    if (S.done === 0) { S.profMood = 'hello'; S.profMsg = S.review ? 'On revoit tes erreurs : c’est comme ça qu’on progresse !' : 'Bonjour ! On y va ensemble ?'; }
+    else { S.profMood = 'ready'; S.profMsg = pickMsg('ready'); }
     screen = 'quiz';
     render();
     const first = app.querySelector('input');
@@ -236,6 +296,11 @@
     S.results.push({ q, ok: good, helped: helped && ok, text: userText });
     S.last = Object.assign({ ok, good, helped, text: userText }, extra || {});
     S.done += 1;
+    if (good) {
+      const sm = streakMsg(S.streak);
+      S.profMood = sm ? 'cheer' : 'happy'; S.profMsg = sm || pickMsg('right');
+    } else if (helped && ok) { S.profMood = 'hello'; S.profMsg = 'Bien d’avoir utilisé l’aide. La prochaine fois, essaie sans !'; }
+    else { S.profMood = 'oops'; S.profMsg = pickMsg('wrong'); }
     save();
     beep(good || (helped && ok));
     render();
@@ -287,6 +352,9 @@
     S2.results.push({ q, ok: all, partial: nOk, text: '', rows });
     S2.last = { ok: all, good: all, rows, nOk };
     S2.done += 1;
+    if (all) { const sm = streakMsg(S2.streak); S2.profMood = sm ? 'cheer' : 'cheer'; S2.profMsg = sm || 'Tableau parfait ! Quel travail !'; }
+    else if (nOk >= rows.length / 2) { S2.profMood = 'happy'; S2.profMsg = 'Bien joué, plus de la moitié est juste ! Regarde les corrections en vert.'; }
+    else { S2.profMood = 'oops'; S2.profMsg = 'Courage ! Regarde bien les corrections en vert, et tu y arriveras.'; }
     save(); beep(all); render();
     const nx = app.querySelector('[data-act="next"]'); if (nx) nx.focus({ preventScroll: true });
     const fb = app.querySelector('.fb'); if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -332,7 +400,8 @@
     let cls = good ? '' : helped ? 'helped' : 'bad';
     let title = good ? pick(PRAISE) : helped ? 'Juste, mais avec l’aide' : pick(OOPS);
     if (q.mode === 'table') title = L.ok ? pick(PRAISE) : L.nOk + ' sur ' + q.rows.length + ' justes';
-    let h = '<div class="fb ' + cls + '" role="status"><h3>' + esc(title) + '</h3>';
+    let h = '<div class="fb ' + cls + '" role="status">' + profRow(S.profMood || 'happy', S.profMsg || '') +
+      (q.mode === 'table' ? '<h3>' + esc(title) + '</h3>' : '');
     if (q.mode !== 'table') {
       h += '<p class="full">' + highlightFull(q) + '</p>';
       if (!L.ok) h += '<p class="why">Ta réponse : <s>' + esc(L.text || '—') + '</s></p>';
@@ -356,6 +425,7 @@
       (S.streak > 1 ? '<span class="streak">' + FLAME + S.streak + '</span>' : '') +
       '<span class="count">' + n + (S.total ? '/' + S.total : '') + '</span></div>';
 
+    if (!S.answered) h += profRow(S.profMood || 'ready', S.profMsg || '');
     h += '<article class="card q"><div class="tags"><span class="tag tense">' + esc(q.tenseLabel) + '</span>' +
       (q.hint ? '<span class="tag verb">' + esc(q.hint) + '</span>' : '') + '</div>';
 
@@ -413,7 +483,9 @@
     const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
     const msg = !gradable ? 'À bientôt !' : stars === 3 ? 'Magnifique !' : stars === 2 ? 'Très bien !' : stars === 1 ? 'Bon début !' : 'On recommence ?';
     const wrong = S.results.filter((r) => !r.ok);
-    let h = '<section class="card summary"><h2>' + msg + '</h2><div class="stars" aria-label="' + stars + ' étoiles sur 3">' +
+    const sumMood = stars === 3 ? 'cheer' : stars === 2 ? 'happy' : stars === 1 ? 'hello' : 'oops';
+    const sumMsg = !gradable ? 'À bientôt ! Reviens quand tu veux.' : stars === 3 ? 'Quel beau travail ! Je suis très fier de toi !' : stars === 2 ? 'Très bien ! Encore un petit effort et ce sera parfait.' : stars === 1 ? 'Bon début ! Chaque série te rend meilleur. On s’entraîne encore ?' : 'Ce n’est pas grave du tout. Recommence, tu vas y arriver !';
+    let h = '<section class="card summary">' + profRow(sumMood, sumMsg, true) + '<h2>' + msg + '</h2><div class="stars" aria-label="' + stars + ' étoiles sur 3">' +
       [0, 1, 2].map((i) => STAR.replace('<svg', '<svg class="' + (i < stars ? 'on' : '') + '"')).join('') + '</div>' +
       '<p class="big">' + score + '<span class="muted" style="font-size:28px"> / ' + gradable + '</span></p>' +
       '<div class="sumgrid"><div><b>+' + S.xp + '</b>points</div><div><b>' + S.best + '</b>meilleure série</div>' + (S.helped ? '<div><b>' + S.helped + '</b>avec aide</div>' : '') + '</div>';
