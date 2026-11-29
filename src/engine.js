@@ -28,7 +28,7 @@
     ADJ('gentil', 'gentille'), ADJ('heureux', 'heureuse', 'heureux', 'heureuses'), ADJ('prêt', 'prête'),
     ADJ('malade', 'malade'), ADJ('triste', 'triste'), ADJ('timide', 'timide'), ADJ('drôle', 'drôle'),
     ADJ('curieux', 'curieuse', 'curieux', 'curieuses'), ADJ('sage', 'sage'), ADJ('fort', 'forte'),
-    ADJ('rapide', 'rapide'), ADJ('surpris', 'surprise'), ADJ('courageux', 'courageuse', 'courageux', 'courageuses'),
+    ADJ('rapide', 'rapide'), ADJ('surpris', 'surprise', 'surpris', 'surprises'), ADJ('courageux', 'courageuse', 'courageux', 'courageuses'),
     'en retard', 'à l’heure', 'à l’école', 'en classe', 'à la maison', 'au parc', 'en vacances',
     'dans le jardin', 'à Paris', 'au cinéma', 'chez mamie', 'à la piscine', 'en France', 'en Suède', 'dans la cuisine',
     'à la bibliothèque'
@@ -41,13 +41,35 @@
     'du temps', 'rendez-vous chez le dentiste', 'un stylo rouge', 'trois crayons', 'une grande maison'
   ]);
 
+  // Chaque mot de temps ne convient qu'à UN temps, sinon une mauvaise réponse pourrait elle aussi être correcte.
   const TIMES = {
-    pres: ['aujourd’hui', 'maintenant', 'tous les jours', 'en ce moment', 'le week-end'],
-    pc: ['hier', 'ce matin', 'samedi dernier', 'hier soir', 'la semaine dernière'],
-    imp: ['autrefois', 'souvent', 'chaque été', 'à cette époque', 'tous les matins'],
-    fut: ['demain', 'bientôt', 'samedi prochain', 'l’année prochaine', 'dans une semaine'],
-    fp: ['demain', 'bientôt', 'ce soir', 'tout à l’heure', 'dans cinq minutes']
+    pres: ['maintenant', 'en ce moment'],
+    pc: ['hier', 'ce matin', 'samedi dernier', 'hier soir', 'la semaine dernière', 'il y a deux jours'],
+    imp: ['autrefois', 'à cette époque', 'quand on était petits'],
+    fut: ['demain', 'samedi prochain', 'l’année prochaine', 'dans dix ans', 'un jour', 'plus tard'],
+    fp: ['dans cinq minutes', 'tout à l’heure', 'dans un instant', 'bientôt']
   };
+  const STATE = ['être', 'avoir', 'savoir', 'connaître', 'vouloir', 'pouvoir', 'devoir', 'aimer', 'adorer', 'détester', 'préférer', 'habiter', 'croire', 'vivre', 'devenir', 'rester', 'comprendre', 'espérer'];
+  const PUNCT = ['dire', 'ouvrir', 'fermer', 'lancer', 'saisir', 'perdre', 'mettre', 'gagner', 'arriver', 'entrer', 'tomber', 'atterrir', 'partir', 'sortir', 'descendre', 'monter', 'envoyer', 'jeter', 'offrir', 'donner', 'recevoir', 'trouver', 'démolir', 'choisir', 'finir', 'réussir', 'remplir', 'appeler', 'rentrer', 'réunir', 'acheter', 'vendre', 'commencer'];
+  function timesFor(v, t) {
+    const st = STATE.indexOf(v.inf) >= 0;
+    if (t === 'pres') return st || PUNCT.indexOf(v.inf) >= 0 ? ['maintenant'] : TIMES.pres;
+    if (t === 'fp' && st) return ['bientôt', 'demain', 'ce week-end'];
+    if (t === 'pc' && ['habiter', 'vivre', 'rester'].indexOf(v.inf) >= 0) return ['l’année dernière', 'pendant deux ans', 'il y a longtemps'];
+    return TIMES[t];
+  }
+  const TEMPORAL = /toute la|tout l’|longtemps|huit heures|jusqu|après une|tôt|tard|peu à peu|souvent|tous les/;
+  const SCHOOL = /école|classe|cantine|devoirs|maîtresse|professeur|tableau|bibliothèque|dictée|test|examen|leçon|exposé|concours|cahier/;
+  const CONFLICT = { 'La maîtresse': ['maîtresse'], 'Le professeur': ['professeur'], 'Les élèves': ['élève'], 'Mes amis': ['ami', 'copain', 'copine'], 'Mon frère': ['frère'], 'Ma sœur': ['sœur'], 'Mes sœurs': ['sœur'], 'Mon frère et moi': ['frère'], 'Mes cousins': ['cousin'], 'Les filles': ['fille'], 'Les garçons': ['garçon'] };
+  function compText(c) { return typeof c === 'string' ? c : (c.adj ? c.adj[0] : ''); }
+  function compOk(c, subj, t) {
+    const txt = compText(c).toLowerCase();
+    if ((CONFLICT[subj.txt] || []).some((k) => txt.indexOf(k) >= 0)) return false;
+    if (subj.age === 'o' && SCHOOL.test(txt)) return false;
+    if (subj.age === 'a' && /devoirs|cantine|dictée|test$/.test(txt)) return false;
+    if (TEMPORAL.test(txt)) return false;
+    return true;
+  }
 
   /* ------------------------------------------------------------------ */
   /* Verbes                                                               */
@@ -94,15 +116,15 @@
   }
 
   er('parler', ['français', 'anglais', 'suédois', 'avec des amis', 'doucement', 'au téléphone']);
-  er('chanter', ['une chanson', 'très bien', 'une belle chanson', 'à la fête', 'en classe']);
-  er('danser', ['toute la soirée', 'à la fête', 'très bien', 'avec des amis', 'sur la musique']);
+  er('chanter', ['une chanson', 'avec joie', 'une belle chanson', 'à la fête', 'en classe']);
+  er('danser', ['toute la soirée', 'à la fête', 'avec joie', 'avec des amis', 'sur la musique']);
   er('regarder', ['la télé', 'un film', 'un dessin animé', 'par la fenêtre', 'le match']);
   er('écouter', ['la radio', 'de la musique', 'la maîtresse', 'une histoire', 'le professeur']);
   er('aimer', ['le chocolat', 'les fraises', 'la musique', 'les animaux', 'lire', 'le sport', 'les chiens']);
   er('jouer', ['au foot', 'au tennis', 'du piano', 'dans la cour', 'avec des amis', 'aux cartes', 'de la guitare']);
   er('manger', ['une pomme', 'du pain', 'une glace', 'des pâtes', 'un gâteau', 'à la cantine', 'du fromage'], { type: 'ger' });
   er('marcher', ['dans la forêt', 'vers l’école', 'lentement', 'sur la plage', 'dans la rue']);
-  er('travailler', ['beaucoup', 'à la bibliothèque', 'à l’école', 'dans le jardin', 'avec courage']);
+  er('travailler', ['toute la journée', 'à la bibliothèque', 'à l’école', 'dans le jardin', 'avec courage']);
   er('habiter', ['en Suède', 'à Paris', 'dans une grande maison', 'près de l’école', 'dans un appartement', 'en France']);
   er('donner', ['un cadeau', 'la réponse', 'un livre', 'un bonbon', 'un conseil']);
   er('trouver', ['la solution', 'un trésor', 'une clé', 'le livre', 'un stylo', 'le chemin']);
@@ -144,22 +166,22 @@
   // 2e groupe
   ir2('finir', ['les devoirs', 'le repas', 'la leçon', 'le livre', 'le dessin', 'le travail']);
   ir2('choisir', ['un livre', 'un gâteau', 'une couleur', 'un cadeau', 'un film', 'une glace']);
-  ir2('grandir', ['vite', 'beaucoup', 'tout doucement', 'dans une grande ville']);
+  ir2('grandir', ['vite', 'tout l’été', 'tout doucement', 'dans une grande ville']);
   ir2('réussir', ['le test', 'l’examen', 'la dictée', 'le concours', 'un gâteau']);
   ir2('remplir', ['le verre', 'la bouteille', 'la feuille', 'le seau', 'la tasse', 'le cahier']);
   ir2('réfléchir', ['avant de répondre', 'à la solution', 'longtemps', 'au problème', 'en classe']);
   ir2('obéir', ['à la maîtresse', 'aux règles', 'au professeur', 'à l’adulte']);
   ir2('applaudir', ['le spectacle', 'les artistes', 'très fort', 'le chanteur', 'à la fin']);
-  ir2('rougir', ['de honte', 'facilement', 'de plaisir', 'de colère', 'souvent']);
+  ir2('rougir', ['de honte', 'facilement', 'de plaisir', 'de colère', 'devant la classe']);
   ir2('bâtir', ['une maison', 'un château de sable', 'une cabane', 'un pont', 'une tour']);
   ir2('agir', ['vite', 'avec courage', 'sans réfléchir', 'avec calme', 'sagement']);
   ir2('ralentir', ['dans la rue', 'près de l’école', 'dans le virage', 'peu à peu']);
-  ir2('guérir', ['vite', 'très bien', 'de la grippe', 'rapidement', 'après une semaine']);
+  ir2('guérir', ['vite', 'complètement', 'de la grippe', 'rapidement']);
   ir2('saisir', ['la balle', 'un stylo', 'la corde', 'l’occasion', 'une chance', 'le ballon']);
   ir2('nourrir', ['le chat', 'les oiseaux', 'le chien', 'les poissons', 'le bébé', 'les poules']);
   ir2('atterrir', ['à Paris', 'à l’heure', 'sur la piste', 'en douceur', 'à Stockholm']);
   ir2('réunir', ['la famille', 'les amis', 'toute la classe', 'les élèves', 'les voisins']);
-  ir2('vieillir', ['vite', 'bien', 'tranquillement', 'doucement']);
+  ir2('vieillir', ['vite', 'sereinement', 'tranquillement', 'doucement']);
   ir2('démolir', ['un mur', 'la vieille maison', 'le château de sable', 'un vieux bâtiment', 'la cabane']);
 
   // 3e groupe
@@ -176,7 +198,7 @@
   g3('mettre', 'mets mets met mettons mettez mettent', 'mis', 'mettr', 'mett', ['la table', 'un pull', 'la musique', 'un manteau', 'les chaussures', 'le livre sur la table']);
   g3('partir', 'pars pars part partons partez partent', 'parti', 'partir', 'part', ['en vacances', 'à l’école', 'de la maison', 'tôt', 'à la montagne', 'en voyage'], { etre: true });
   g3('sortir', 'sors sors sort sortons sortez sortent', 'sorti', 'sortir', 'sort', ['de la classe', 'de la maison', 'avec des amis', 'du cinéma', 'de l’école', 'tôt'], { etre: true });
-  g3('dormir', 'dors dors dort dormons dormez dorment', 'dormi', 'dormir', 'dorm', ['bien', 'tard', 'dans le lit', 'huit heures', 'jusqu’à midi', 'chez mamie']);
+  g3('dormir', 'dors dors dort dormons dormez dorment', 'dormi', 'dormir', 'dorm', ['longtemps', 'tard', 'dans le lit', 'huit heures', 'jusqu’à midi', 'chez mamie']);
   g3('lire', 'lis lis lit lisons lisez lisent', 'lu', 'lir', 'lis', ['un livre', 'une histoire', 'le journal', 'une bande dessinée', 'un poème', 'à voix haute']);
   g3('écrire', 'écris écris écrit écrivons écrivez écrivent', 'écrit', 'écrir', 'écriv', ['une lettre', 'une histoire', 'un mot', 'un message', 'une carte', 'au tableau']);
   g3('boire', 'bois bois boit buvons buvez boivent', 'bu', 'boir', 'buv', ['de l’eau', 'du lait', 'un jus de fruit', 'du chocolat chaud', 'du thé']);
@@ -389,6 +411,8 @@
     ['pres', 'imp', 'fut', 'pc'].forEach((t2) => {
       if (t2 === t || t === 'fp') return;
       if (t2 === 'pc' && v.aux === 'etre') return;
+      // paires où la mauvaise réponse serait aussi une phrase correcte : on les évite
+      if ((t === 'pc' && t2 === 'imp') || (t === 'imp' && t2 === 'pc') || (t === 'fut' && t2 === 'pres')) return;
       add(form(v, t2, p, subj), 3, 'temps:' + t2);
     });
     return out;
@@ -503,10 +527,11 @@
   }
 
   function makeSentence(v, t, subj, forced) {
-    const compDef = forced && forced.comp ? forced.comp : pick(v.comps);
+    let compDef = forced && forced.comp ? forced.comp : null;
+    for (let i = 0; !compDef && i < 25; i++) { const c = pick(v.comps); if (compOk(c, subj, t)) compDef = c; }
+    if (!compDef) compDef = v.comps.find((c) => compOk(c, subj, t)) || pick(v.comps);
     const comp = resolveComp(compDef, subj);
-    const timeList = TIMES[t];
-    const time = Math.random() < 0.4 ? pick(timeList) : '';
+    const time = pick(timesFor(v, t)); // toujours un repère de temps : il lève l'ambiguïté
     return { compDef, comp, time };
   }
 
